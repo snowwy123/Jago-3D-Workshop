@@ -11,3 +11,7 @@ Dragging a number uses `JagoWorkshop.live`: each step is tried on the set as it 
 `Source/style.css` holds this studio's colours and layout. `Source/Look` is a copy of the look shared by every studio. Edit it in `Jago-Suite/Suite/Look` and run `sync.cjs` there.
 
 Browser checks need Playwright and Edge: set `PLAYWRIGHT_PATH`, then run `node Tests/shell-browser.cjs` after interface changes, and the other files in `Tests` for each feature. `Tests/reach.cjs` opens the menu or desk that holds a control.
+
+## Send
+
+`Source/suite-bridge.js` and `Source/JagoSendHost.cs` are copies. Edit them in `Jago-Suite/Suite/shared` and run `node sync-bridge.cjs` there. `Source/suite-send.js` holds what the Workshop itself sends and receives. Check with `node Jago-Suite/Suite/Tests/send-routes.cjs workshop`.

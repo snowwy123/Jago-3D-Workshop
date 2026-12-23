@@ -23,10 +23,11 @@ import {cloneObjects} from './creation-model.js';
 import {companionPose} from './group-transform.js';
 import {installSolids} from './solid-authoring.js';
 import {installWorkbench} from './workbench.js';
+import {installSend} from './suite-send.js';
 import {finishedRender,disposeFinish} from './render-finish.js';
 import {installAnimation} from './animation.js';
 import {installDrawing} from './drawing.js';import {installStage} from './stage.js';import {installPrinting} from './printing.js';import {installProjection} from './projection.js';import {installAuthoringUI} from './authoring-ui.js';import {snapDelta} from './authoring.js';
-import {T,makeObject,dispose,meshReport,letteringRatio} from './geometry.js';import {fresh,object,validate,example,safeSVG} from './model.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {TransformControls} from 'three/addons/controls/TransformControls.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+import {T,makeObject,dispose,meshReport,letteringRatio} from './geometry.js';import {fresh,object,uid,validate,example,safeSVG} from './model.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {TransformControls} from 'three/addons/controls/TransformControls.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';import {STLExporter} from 'three/addons/exporters/STLExporter.js';
 const $=id=>document.getElementById(id),clone=structuredClone,status=t=>$('status').textContent=t;let project=validate(study('shadow-relay',{fresh,object,letteringRatio})),selected=project.objects[0].id,history=[],future=[],dirty=false,playing=false,time=0,recording=false,assetSerial=0;
 let specialistUI=null;let rehearsalUI=null;let presentationUI=null;let clothPlay=null,clothRecipesUI=null,clothFinishesUI=null;let clothUI=null,pinsUI=null,stagingUI=null;let sheetsUI=null;let waterStageUI=null;let handlingUI=null,creationsUI=null,dragDuplicate=false,dragGhosts=null;let solidsUI=null;let workbench=null;let animationUI=null,authorUI=null,stageUI=null,drawingUI=null,printingUI=null,projectionUI=null,shiftSnap=false,dragStart=null;const selectedIds=new Set([selected]);
 const textures=new Map(),scene=new T.Scene(),content=new T.Group();scene.add(content);const canvas=$('canvas');let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){status('A WebGL2-capable graphics device is required. '+e.message);throw e;}renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
@@ -354,3 +355,15 @@ workspaceUI = setupWorkspace(scope => {
     centreDistance: ids.length === 2 ? bounds(ids[0]).center.distanceTo(bounds(ids[1]).center) : null
   };
 });
+
+// Frames for Send: the same clean camera as Export, stepped through the set's motion.
+async function sendFrames({width,height,count,seconds,ids,alpha,progress}){
+  if(recording)throw Error('Let the recording finish first.');
+  pause();const r=createOutputRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),out=[],hidden=[];r.setSize(width,height);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=renderer.toneMapping;r.toneMappingExposure=renderer.toneMappingExposure;
+  if(ids)for(const o of project.objects)if(o.visible&&!ids.includes(o.id)){hidden.push(o);o.visible=false;}
+  try{const c=cloneCamera(width,height);for(let i=0;i<count;i++){time=count===1?0:i/count*Math.min(seconds,project.duration);if(count>1){if(animationUI)animationUI.evaluate(time);else content.rotation.y=time/project.duration*Math.PI*2;}cleanRender(r,c,alpha);out.push(r.domElement.toDataURL('image/png'));progress(i+1);await window.JagoSuite.yield();}}
+  finally{for(const o of hidden)o.visible=true;disposeOutputRenderer(r);pause();}
+  return out;
+}
+const sendUI=installSend({uid,object,getProject:()=>project,current,selectedIds:()=>[...selectedSet()],commit,addObject,decodeAssets,load,validate,frames:sendFrames,status});
+if(sendUI)sendUI.fresh=fresh;

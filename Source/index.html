@@ -20,6 +20,7 @@
     <button id="redo" class="sq" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <button id="findTool" class="sq" title="Find anything (Ctrl+K)" aria-label="Find anything"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></svg></button>
     <button id="save" class="flat" title="Save project (Ctrl+S)">Save</button>
+    <span id="sendSlot"></span>
     <button id="output" class="go">Export</button>
   </div>
 </div>
@@ -158,6 +159,7 @@
 <dialog id="compareLookDialog"><h2>Compare saved looks</h2><div id="compareLookViews"></div><form method="dialog"><button>Done</button></form></dialog><dialog id="drawDialog"><h2 id="drawTitle">Draw a cut-out</h2><p id="drawHint">Click points around an outline. Finish closes the shape. Coordinates are in millimetres.</p><canvas id="drawing" width="540" height="360"></canvas><div class="pair"><button id="drawUndo">Undo point</button><button id="drawClear">Clear</button><button id="drawFinish" class="primary">Make object</button><button id="drawCancel">Cancel</button></div></dialog>
 <dialog id="helpDialog"><h2>Welcome to your 3D workshop</h2><p>Shift+F toggles Focus canvas. F frames the set.</p><p>Make dimensional artwork and little creative sets. Start with an example, then select an object to change its construction, material or placement.</p><p>Move / Rotate / Scale handles edit the selected object. Drag empty space to orbit, right-drag to pan and scroll to zoom. Front and Isometric get you back to a useful view.</p><p>Save project keeps artwork, construction, cameras and lighting together. The last completed edit is also autosaved locally; Recover autosave never replaces your set without asking.</p><p>SVG imports need simple filled paths and outlined lettering. Images become textured cards. Built-in lettering uses one bundled Latin typeface; use outlined SVG for your own fonts.</p><p>This is an independent experiment. Projection and printing are early workflows with explicit checks and limits. No cloud or account is used.</p><button id="helpClose" class="primary">Let's make something</button></dialog>
 <script>/*LOOK*/</script>
+<script>/*BRIDGE*/</script>
 <script>/*APP_SCRIPT*/</script>
 <script>/*SHELL*/</script>
 </body></html>
