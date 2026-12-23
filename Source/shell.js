@@ -27,7 +27,7 @@ $('solidOpsMenu').querySelector('summary').outerHTML = '<h2>Combine solids</h2>'
 // Studies are read when the menu opens, so the list always matches the app.
 $('studyMenu').addEventListener('beforetoggle', () => {
   all('button', $('studyMenu')).forEach((b) => b.remove());
-  for (const o of $('examples').options) if (o.value) { const b = button(o.textContent, () => JagoLook.choose($('examples'), o.value)); b.className = ''; $('studyMenu').append(b); }
+  for (const o of $('examples').options) if (o.value) { const b = button(o.textContent, () => JagoLook.choose($('examples'), o.value)); b.className = ''; const src = JagoWorkshop.pictures['study:' + o.value]; if (src) { const [title, rest] = o.textContent.split(' · '), img = new Image(), small = document.createElement('small'); img.alt = ''; img.src = src; small.textContent = rest || ''; b.replaceChildren(img, title, small); } $('studyMenu').append(b); }
 });
 
 // Escape closes a menu first, and only then clears the selection.

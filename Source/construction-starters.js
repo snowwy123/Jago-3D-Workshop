@@ -64,7 +64,7 @@ export function construction(name, object) {
   }
 }
 
-export function installConstruction({current,getProject,object,commit,setSelection,frameSelection,selectObject}) {
+export function installConstruction({current,getProject,object,commit,setSelection,frameSelection,selectObject,clearSpot=()=>{},keepInView=frameSelection}) {
   const $=id=>document.getElementById(id);
   for (const [type,name] of shapeStarters) $('primitivePicker').add(new Option(name,type));
   $('addPrimitive').onclick=()=>{
@@ -75,12 +75,13 @@ export function installConstruction({current,getProject,object,commit,setSelecti
     }[type];
     const [width,height,depth]=size;
     const next=object(type,{name:$('primitivePicker').selectedOptions[0].textContent,
-      width,height,depth,y:height/2+(getProject().surfaceHeight||0),dimensionsXYZ:true});
-    if (commit(()=>getProject().objects.push(next))) {setSelection([next.id],next.id);frameSelection();}
+      width,height,depth,y:getProject().surfaceHeight||0,dimensionsXYZ:true});
+    clearSpot(next);
+    if (commit(()=>getProject().objects.push(next))) {setSelection([next.id],next.id);keepInView();}
   };
   $('addConstruction').onclick=()=>{
     const parts=construction($('constructionPicker').value,object);
-    if (commit(()=>getProject().objects.push(...parts))) {setSelection(parts.map(o=>o.id),parts[0].id);frameSelection();}
+    if (commit(()=>getProject().objects.push(...parts))) {setSelection(parts.map(o=>o.id),parts[0].id);keepInView();}
   };
   $('makeLinked').onclick=()=>{
     const selected=current();

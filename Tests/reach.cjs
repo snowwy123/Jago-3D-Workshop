@@ -21,5 +21,14 @@ module.exports = async (page) => {
   page.locator = wrap(page.locator.bind(page));
   page.getByText = wrap(page.getByText.bind(page));
   page.getByRole = wrap(page.getByRole.bind(page));
+  // Feature tests share one plain set to begin from, whatever the studio opens on.
+  const goto = page.goto.bind(page);
+  page.goto = async (...args) => {
+    const out = await goto(...args);
+    await page.waitForFunction(() => window.JagoWorkshop?.ready);
+    await page.evaluate(() => { JagoLook.choose(document.getElementById('examples'), 'shadow-relay'); });
+    await page.waitForFunction(() => JagoWorkshop.project.name === 'Shadow Relay');
+    return out;
+  };
   return page;
 };

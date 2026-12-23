@@ -14,8 +14,7 @@ const {pathToFileURL}=require('node:url');
     await require('./reach.cjs')(p);await p.goto(pathToFileURL(path.resolve(__dirname,'../Jago-3D-Workshop.html')).href);
     await p.waitForFunction(()=>window.JagoWorkshop?.ready);
     
-    await p.locator('#primitivePicker').selectOption('tube');
-    await p.locator('#addPrimitive').click();
+    await p.evaluate(()=>document.querySelector('[data-solid=tube]').click());
     assert.equal(await p.evaluate(()=>JagoWorkshop.project.objects.at(-1).type),'tube');
     await p.locator('#tubeWall').fill('5');
     await p.locator('#tubeWall').dispatchEvent('change');
@@ -41,8 +40,7 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await p.evaluate(()=>JagoWorkshop.project.objects.at(-3).count),16);
 
     for (const type of ['capsule','wedge']) {
-      await p.locator('#primitivePicker').selectOption(type);
-      await p.locator('#addPrimitive').click();
+      await p.evaluate(type=>document.querySelector('[data-solid='+type+']').click(),type);
       assert.equal(await p.evaluate(()=>JagoWorkshop.project.objects.at(-1).type),type);
     }
     for (const name of ['Layered sign','Relief badge','Radial sculpture']) {

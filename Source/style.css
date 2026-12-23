@@ -208,3 +208,20 @@ dialog .saveCreation :is(input,button:not(.primary)){background:var(--j-panel)}
  #pickPill{top:auto;bottom:72px}#pickPill #isolateSelection{display:none}
  #status{bottom:122px}
 }
+
+/* Pictured choices: solids, outlines, finishes and studies */
+.pictureGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin:4px 0 10px}
+.pictureGrid button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;height:auto;min-height:0;padding:4px 2px 6px;border:2px solid transparent;font-size:12px;line-height:1.15;text-align:center;white-space:normal}
+.pictureGrid img{width:52px;height:52px;object-fit:contain;display:block}
+.pictureGrid button[aria-pressed=true]{border-color:#f2b134}
+#solidMenu{width:min(430px,92vw)}
+#solidMenu .pictureGrid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
+#solidMenu .pictureGrid img{width:66px;height:66px}
+#obj-text{width:100%;resize:vertical;min-height:52px;line-height:1.25}
+#studyMenu{width:min(620px,94vw)}
+#studyMenu:popover-open{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+#studyMenu h2{grid-column:1/-1;margin:0}
+#studyMenu button{display:flex;flex-direction:column;align-items:flex-start;gap:0;height:auto;padding:0 0 8px;overflow:hidden;font-weight:700;text-align:left}
+#studyMenu button img{width:100%;aspect-ratio:31/20;object-fit:cover;margin-bottom:6px}
+#studyMenu button{text-indent:10px}
+#studyMenu small{font-size:12px;font-weight:500;opacity:.75}

@@ -23,7 +23,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright'),
       assert.equal(await p.locator('#tasks [aria-current=true]').count(), 1);
       assert.deepEqual(await tiny(), [], desk);
     }
-    for (const [part, id] of [['shape', 'obj-width'], ['finish', 'obj-finish'], ['place', 'obj-x'], ['motion', 'obj-motion']]) {
+    for (const [part, id] of [['shape', 'obj-width'], ['finish', 'obj-renderStyle'], ['place', 'obj-x'], ['motion', 'obj-motion']]) {
       await p.locator(`[data-go=${part}]`).click();
       assert.ok(await p.locator('#' + id).isVisible(), id);
       assert.equal(await p.locator('#obj-width').isVisible(), part === 'shape');
@@ -41,7 +41,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright'),
     await p.keyboard.press('Escape');
     checks.push('All object settings can be shown together, and Escape leaves the selection alone');
 
-    for (const [open, inside] of [['[popovertarget=solidMenu]', '#addPrimitive'], ['[popovertarget=sheetMenu]', '#importSurface'], ['[popovertarget=lookMenu]', '#lookRecipes button'], ['[popovertarget=arrangeMenu]', '#compareArrangements'], ['[popovertarget=solidOpsMenu]', '#combineSolids'], ['[popovertarget=studyMenu]', '#studyMenu button'], ['#benchBtn', '#recover']]) {
+    for (const [open, inside] of [['[popovertarget=solidMenu]', '[data-solid=box]'], ['[popovertarget=sheetMenu]', '#importSurface'], ['[popovertarget=lookMenu]', '#lookRecipes button'], ['[popovertarget=arrangeMenu]', '#compareArrangements'], ['[popovertarget=solidOpsMenu]', '#combineSolids'], ['[popovertarget=studyMenu]', '#studyMenu button'], ['#benchBtn', '#recover']]) {
       await p.locator(open).click();
       assert.ok(await p.locator(inside).first().isVisible(), inside);
       const r = await p.locator('[popover]:popover-open').boundingBox();
@@ -101,8 +101,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright'),
       await p.keyboard.press('Enter');
       await p.waitForTimeout(250);
     };
-    await find('offset ring');
-    assert.equal(await project(() => JagoWorkshop.project.objects.find((o) => o.id === JagoWorkshop.selected).name), 'Offset ring');
+    await find('heart balloon');
+    assert.equal(await project(() => JagoWorkshop.project.objects.find((o) => o.id === JagoWorkshop.selected).name), 'Heart balloon');
     await find('lens preset');
     assert.equal(await p.evaluate(() => document.body.dataset.desk), 'camera');
     await find('drawing style');

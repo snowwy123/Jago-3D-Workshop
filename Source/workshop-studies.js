@@ -4,16 +4,21 @@ import {alignedLetters} from './specialist-tools.js';
 import {captureLook} from './presentation-model.js';
 
 export const studies = [
+  ['balloon-party','Balloon type · puffed lettering'],
+  ['quiet-objects','Quiet objects · still life'],
+  ['paper-town','Paper town · little scene'],
+  ['podium','Podium · product stage'],
+  ['bent-words','Bent words · twist and wrap'],
   ['shadow-relay','Shadow Relay · light study'],
-  ['signal-pavilion','Signal Pavilion · folds & projection'],
-  ['paper-delta','Delta · printable prism'],
-  ['strata-relief','Strata · layered sculpture'],
-  ['viewpoint-offset','Offset · perspective lettering'],
-  ['ocean-breakwater','Breakwater · ocean stage'],
   ['prism-poster','Prism · crumpled holographic poster'],
-  ['afterimage-mapping','Afterimage · projection mapping'],
   ['kinetic-orbit','Kinetic Orbit · animated sculpture'],
-  ['moonlit-coast','Moonlit coast · night ocean']
+  ['ocean-breakwater','Breakwater · ocean stage'],
+  ['moonlit-coast','Moonlit coast · night ocean'],
+  ['signal-pavilion','Signal Pavilion · folds and projection'],
+  ['afterimage-mapping','Afterimage · projection mapping'],
+  ['viewpoint-offset','Offset · reads from one spot'],
+  ['strata-relief','Strata · layered sculpture'],
+  ['paper-delta','Delta · printable prism']
 ];
 
 function camera(position,target) {
@@ -32,8 +37,8 @@ function artwork(title,subtitle,background,ink,accent){
     g.fillStyle=foil;
   }else g.fillStyle=background;
   g.fillRect(0,0,960,480);
-  g.fillStyle=ink;g.font='bold 92px Segoe UI';g.fillText(title,56,123,846);
-  g.font='22px Segoe UI';g.fillText(subtitle,61,167,820);
+  g.fillStyle=ink;g.font='88px "Bowlby One", "Albert Sans", sans-serif';g.fillText(title,56,123,846);
+  g.font='600 24px "Albert Sans", sans-serif';g.fillText(subtitle,61,167,820);
   g.strokeStyle=accent;g.lineWidth=4;
   for(let row=0;row<9;row++){
     g.beginPath();
@@ -49,13 +54,83 @@ function artwork(title,subtitle,background,ink,accent){
 function ellipse(width,height) {
   return '<svg xmlns="http://www.w3.org/2000/svg"><ellipse cx="'+width/2+'" cy="'+height/2+'" rx="'+width/2+'" ry="'+height/2+'"/></svg>';
 }
-export function study(key,{fresh,object,letteringRatio}){
-  const p=fresh();
-  if(key==='shadow-relay'){
-    stage(p,'Shadow Relay','#182a33','#314851',camera([248,154,365],[0,51,0]));
+// One colour carries floor and backdrop, so the set reads as a photo studio rather than a tabletop.
+function sweepStage(p,name,colour,{from=[60,120,440],at=[0,62,0],fov=30,angle=-42,elevation=46,...rest}={}){
+  const view={...camera(from,at),fov};
+  Object.assign(p,{name,background:colour,surfaceColour:colour,seamless:true,camera:view,outputCamera:view,projection:'perspective',grid:false,light:'studio',
+    lightAngle:angle,lightElevation:elevation,lightPower:1,keyColour:'#fff3e2',fillColour:'#dfeaff',rimColour:'#ffffff',fillPower:.55,rimPower:.7,ambientPower:.55,environmentPower:.8,exposure:1,shadowSoftness:3,...rest});
+}
+const making={
+  'balloon-party'(p,object){
+    sweepStage(p,'Balloon type','#f0a58f',{from:[70,95,430],at:[0,63,0],duration:6,animationMode:'objects'});
+    const bob=(phase,amount=5)=>({motion:'float',motionAmount:amount,motionCycles:1,motionPhase:phase});
     p.objects=[
-      object('box',{name:'Graphite plinth',width:220,height:7,depth:70,y:3.5,colour:'#304850'}),
-      object('text',{name:'Cast lettering',text:'ECHO',width:158,height:55,depth:7,y:42,z:6,bevel:.55,colour:'#d6a45f'}),
+      object('text',{name:'Balloon lettering',text:'HAVE\nFUN',typeface:'bowlby',puffy:true,width:186,depth:36,y:3,lineGap:.94,letterGap:3,colour:'#c8262f',finish:'enamel'}),
+      object('shape',{name:'Heart balloon',shape:'heart',puffy:true,width:44,height:42,depth:22,x:92,y:92,z:-16,rz:-12,colour:'#e9a21d',finish:'polished',...bob(.1)}),
+      object('shape',{name:'Star balloon',shape:'star',puffy:true,width:50,height:50,depth:20,x:-98,y:88,z:-22,rz:14,colour:'#1f6a6e',finish:'enamel',...bob(.55)}),
+      object('shape',{name:'Cloud balloon',shape:'cloud',puffy:true,width:56,height:32,depth:24,x:-78,y:6,z:44,ry:12,colour:'#fbf1e4',finish:'pearl'}),
+      object('form',{name:'Little spring',form:'spring',formAmount:6,width:22,height:38,depth:22,x:86,y:0,z:42,rz:0,colour:'#1f6a6e',finish:'enamel'})
+    ];
+  },
+  'quiet-objects'(p,object){
+    sweepStage(p,'Quiet objects','#c9b9a4',{from:[95,120,430],at:[0,54,0],angle:-58,elevation:34,lightPower:1.25,ambientPower:.38});
+    p.objects=[
+      object('form',{name:'Marble steps',form:'stairs',formAmount:4,width:84,height:52,depth:70,x:-58,z:-14,ry:0,colour:'#efe9de',finish:'marble'}),
+      object('form',{name:'Terracotta arch',form:'doorway',formAmount:58,width:74,height:104,depth:30,x:40,z:-34,colour:'#b65a3a',edge:'#b65a3a',finish:'concrete'}),
+      object('form',{name:'Twisted column',form:'column',formAmount:12,width:28,height:86,depth:28,x:92,z:18,warpTwist:120,colour:'#f3ede2',finish:'ceramic'}),
+      object('form',{name:'Speckled pebble',form:'pebble',formAmount:50,width:52,height:26,depth:40,x:2,z:46,warpSeed:4,colour:'#d5d0c2',finish:'speckle'}),
+      object('sphere',{name:'Brass ball',width:24,height:24,depth:24,dimensionsXYZ:true,x:-42,y:52,z:-26,colour:'#d8a23c',finish:'polished'}),
+      object('form',{name:'Glazed egg',form:'egg',width:24,height:32,depth:24,x:-74,y:13,z:12,colour:'#27545a',finish:'enamel'}),
+      object('form',{name:'Small dome',form:'dome',width:34,height:18,depth:34,x:44,y:0,z:22,colour:'#e3b04b',finish:'velvet'})
+    ];
+  },
+  'paper-town'(p,object){
+    sweepStage(p,'Paper town','#9cc7c0',{from:[120,150,430],at:[0,48,0],angle:-36,elevation:50,duration:8,animationMode:'objects'});
+    const cut=(shape,name,extra)=>object('shape',{shape,name,depth:5,bevel:.5,finish:'paper',...extra});
+    p.objects=[
+      cut('cloud','Drifting cloud',{width:66,height:34,depth:12,puffy:true,x:-62,y:98,z:-52,colour:'#fdf7ea',motion:'sway',motionAmount:6,motionCycles:1}),
+      cut('circle','Paper sun',{width:44,height:44,x:66,y:92,z:-70,colour:'#eeb03c',edge:'#c98a1f'}),
+      cut('arch','Far hill',{width:230,height:74,x:10,z:-58,colour:'#4f9187',edge:'#3a7068'}),
+      cut('arch','Near hill',{width:170,height:44,x:-46,z:-30,colour:'#74ab79',edge:'#55875b'}),
+      cut('house','Red house',{width:40,height:46,depth:22,x:-34,z:4,colour:'#cf4f3b',edge:'#a33a2a'}),
+      cut('house','Cream house',{width:36,height:58,depth:20,x:12,z:-8,colour:'#f3e1bd',edge:'#d3b98a'}),
+      cut('house','Blue house',{width:42,height:40,depth:24,x:56,z:8,colour:'#2f6b87',edge:'#214f65'}),
+      cut('tree','Tall pine',{width:26,height:52,x:-78,z:14,colour:'#21564d',edge:'#17413a',count:2,spacing:24}),
+      cut('tree','Garden pines',{width:18,height:32,x:34,z:34,colour:'#2d6d55',edge:'#1e4e3d',count:3,spacing:18}),
+      object('form',{name:'Garden stones',form:'pebble',formAmount:40,width:12,height:7,depth:10,x:-30,z:44,count:4,spacing:17,twist:40,colour:'#e8dcc4'}),
+      cut('mushroom','Mushroom',{width:14,height:16,puffy:true,depth:9,x:-96,z:46,colour:'#cf4f3b'})
+    ];
+  },
+  podium(p,object){
+    sweepStage(p,'Podium','#e8c9b0',{from:[80,120,440],at:[0,66,0],angle:-50,elevation:42});
+    p.objects=[
+      object('cylinder',{name:'Wide podium',width:150,height:14,depth:150,dimensionsXYZ:true,y:0,colour:'#d98a5f',finish:'velvet'}),
+      object('cylinder',{name:'Upper podium',width:92,height:16,depth:92,dimensionsXYZ:true,y:14,colour:'#f0d9bf',finish:'terrazzo'}),
+      object('form',{name:'Back arch',form:'ringblock',formAmount:72,width:178,height:112,depth:16,y:0,z:-66,colour:'#b9543a',edge:'#b9543a',finish:'concrete'}),
+      object('lathe',{name:'Bottle · swap for your own',profile:[[20,0],[23,3],[23,56],[20,66],[9,74],[8,90],[8,92]],width:42,height:84,x:0,y:30,colour:'#1d5c62',finish:'enamel'}),
+      object('cylinder',{name:'Brass cap',width:18,height:15,depth:18,dimensionsXYZ:true,y:114,colour:'#dba540',finish:'polished'}),
+      object('sphere',{name:'Pearl',width:22,height:22,depth:22,dimensionsXYZ:true,x:52,y:14,z:30,colour:'#f4e6e2',finish:'pearl',count:1}),
+      object('form',{name:'Soft leaf block',form:'rounded',formAmount:80,width:30,height:18,depth:30,x:-54,y:14,z:22,colour:'#7d9a6d',finish:'rubber'}),
+      object('shape',{name:'Leaves',shape:'leaf',width:22,height:74,depth:7,puffy:true,x:-74,y:0,z:-26,count:3,spacing:20,twist:24,warpBend:26,warpBendWay:'lean',colour:'#34695a',finish:'ceramic'})
+    ];
+  },
+  'bent-words'(p,object){
+    sweepStage(p,'Bent words','#1f3b52',{from:[50,120,430],at:[0,64,0],angle:-34,elevation:52,fillPower:.9,ambientPower:.7,duration:8,animationMode:'objects'});
+    p.objects=[
+      object('text',{name:'Wrapped ring of words',text:'ROUND AND ROUND ',typeface:'bowlby',width:430,depth:9,bevel:.6,warpBend:318,y:34,z:0,colour:'#f2b134',edge:'#b9741b',finish:'enamel',motion:'spin',motionAxis:'y',motionCycles:1}),
+      object('form',{name:'Twisted tower',form:'rounded',formAmount:12,width:38,height:118,depth:38,warpTwist:270,warpTaper:18,colour:'#ef6a4c',finish:'enamel'}),
+      object('sphere',{name:'Finial',width:22,height:22,depth:22,dimensionsXYZ:true,y:119,colour:'#f3e8d6',finish:'pearl'})
+    ];
+  }
+};
+export function study(key,{fresh,object,letteringRatio}){
+  const p=fresh(),own=making[key];
+  if(own){own(p,object);return p;}
+  if(key==='shadow-relay'){
+    stage(p,'Shadow Relay','#d8c3a5','#d8c3a5',camera([170,120,395],[0,48,0]));p.seamless=true;p.lightElevation=26;p.lightAngle=-52;p.lightPower=1.35;
+    p.objects=[
+      object('box',{name:'Graphite plinth',width:220,height:7,depth:70,y:3.5,colour:'#24434a'}),
+      object('text',{name:'Cast lettering',text:'ECHO',width:158,height:55,depth:9,y:42,z:6,bevel:.55,typeface:'bowlby',colour:'#c4482f',edge:'#8d2f1c'}),
       object('cylinder',{name:'Left riser',width:8,height:38,y:24,x:-64,z:6,colour:'#d6a45f'}),
       object('cylinder',{name:'Right riser',width:8,height:38,y:24,x:64,z:6,colour:'#d6a45f'}),
       object('sphere',{name:'Ceramic accent',width:22,height:22,depth:22,x:-92,y:19,z:14,colour:'#679397'}),
@@ -67,7 +142,7 @@ export function study(key,{fresh,object,letteringRatio}){
     ]};
   }else if(key==='signal-pavilion'){
     const view=camera([175,143,364],[0,65,0]);
-    stage(p,'Signal Pavilion','#172731','#39505a',view);
+    stage(p,'Signal Pavilion','#a9bdb4','#a9bdb4',view);p.seamless=true;
     const gold=artwork('SIGNAL','PAVILION / FOLD AND LIGHT','#ecd1a0','#253f46','#b46342');
     const cyan=artwork('SIGNAL','PAVILION / NIGHT EDITION','#183f4b','#e1e8d6','#68b6be');
     p.objects=[
@@ -87,8 +162,8 @@ export function study(key,{fresh,object,letteringRatio}){
     ]};
     p.cameras=[view,camera([0,74,380],[0,65,0]),camera([140,105,233],[35,76,0])].map((view,i)=>({...view,name:['Pavilion','Front elevation','Fold detail'][i]}));
   }else if(key==='paper-delta'){
-    stage(p,'Delta · paper prism','#234249','#426563',camera([153,110,212],[0,25,8]));
-    const width=52,height=width*Math.sqrt(3)/2,length=85;
+    stage(p,'Delta · paper prism','#cfd6c4','#cfd6c4',camera([153,110,212],[0,25,8]));
+    p.seamless=true;const width=52,height=width*Math.sqrt(3)/2,length=85;
     const print=artwork('DELTA','PAPER / SCORE / ASSEMBLE','#edc884','#2a4345','#c06a45');
     const group=crypto.randomUUID();
     const proofs=[-1,1].map(side=>{
@@ -107,7 +182,7 @@ export function study(key,{fresh,object,letteringRatio}){
       object('text',{name:'Edition plate',text:'DELTA',width:43,height:11,depth:1.5,x:-37,y:8,z:49,rx:-90,colour:'#f0d9a9'})
     ];
   }else if(key==='strata-relief'){
-    stage(p,'Strata · layered sculpture','#24323b','#4c5d64',camera([185,146,250],[0,38,0]));
+    stage(p,'Strata · layered sculpture','#e2cdb6','#e2cdb6',camera([150,118,300],[0,34,0]));p.seamless=true;
     const palette=['#c4a577','#d6b88d','#e7c9a0','#af7c63','#825f60','#527478','#789a91','#9cb5a2','#c7c6a8'];
     const group=crypto.randomUUID();
     p.objects=palette.map((colour,index)=>{
@@ -119,7 +194,7 @@ export function study(key,{fresh,object,letteringRatio}){
     p.objects.push(object('capsule',{name:'Solid for new slices · show to use',width:154,height:67,depth:98,y:33.5,colour:'#bda27e',visible:false}));
   }else if(key==='viewpoint-offset'){
     const view=camera([161,112,345],[0,72,0]);
-    stage(p,'Offset · perspective lettering','#26363f','#405660',view);
+    stage(p,'Offset · perspective lettering','#e6d9c4','#e6d9c4',view);p.seamless=true;
     const {objects,group}=alignedLetters('OFFSET',view,208,146,{object,letteringRatio});
     p.objects=objects;
     p.alignment={group,camera:view};
@@ -132,8 +207,8 @@ export function study(key,{fresh,object,letteringRatio}){
     p.waterStage={enabled:true,style:'natural',level:-12,units:38,extent:9000,amplitude:.42,scale:1.65,
       skyMode:night?'night':'day',moonElevation:5,moonAzimuth:-19,foam:night?.10:.24,choppy:.38,sunElevation:12,sunAzimuth:-26,water:'#123c4f',horizon:'#dca57a',sky:'#263d64',light:'#ffd59e'};
     p.objects=[
-      object('box',{name:'Lower breakwater',width:132,height:17,depth:74,y:-4,colour:'#344d55'}),
-      object('box',{name:'Raised concrete deck',width:94,height:7,depth:51,y:13,colour:'#8b8c7d'}),
+      object('box',{name:'Lower breakwater',width:132,height:17,depth:74,y:-4,colour:'#8a9797',finish:'concrete'}),
+      object('box',{name:'Raised concrete deck',width:94,height:7,depth:51,y:13,colour:'#c9c2ab',finish:'concrete'}),
       object('cylinder',{name:'Beacon tower',width:18,height:37,depth:18,x:-18,y:20,colour:'#e1d7b6'}),
       object('cylinder',{name:'Red band',width:18.5,height:7,depth:18.5,x:-18,y:39,colour:'#a84c40'}),
       object('cylinder',{name:'Lamp housing',width:22,height:10,depth:22,x:-18,y:57,colour:'#e1a563',emission:.65}),
