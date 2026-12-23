@@ -109,7 +109,7 @@
   <label>Editable shape<select id="primitivePicker"></select></label><button id="addPrimitive">Add shape</button>
 <label>Construction<select id="constructionPicker"><option>Ribbed shade</option><option>Layered sign</option><option>Relief badge</option><option>Radial sculpture</option><option>Label bottle</option><option>Label can</option></select></label>
 <button id="addConstruction">Add construction</button>
-  <h3>Models</h3><button id="importGLB" type="button" class="btn">Import GLB model…</button><input id="glbFile" type="file" accept=".glb" hidden></div>
+  <h3>Models</h3><button id="importGLB" type="button" class="btn">Import a model…</button><p class="hint">GLB, glTF, OBJ, STL, 3MF or PLY. Choose texture files with it, or drop them all on the scene.</p><input id="glbFile" type="file" multiple accept=".glb,.gltf,.obj,.stl,.3mf,.ply,.mtl,.bin,.png,.jpg,.jpeg,.webp" hidden></div>
 <div id="sheetMenu" class="menu fields" popover data-stay aria-label="Sheets"></div>
 <div id="studyMenu" class="menu" popover aria-label="Studies"><h2>Start with a study</h2><select id="examples" aria-label="Examples" hidden><option value="">Start with a study…</option></select></div>
 <div id="arrangeMenu" class="menu fields" popover data-stay aria-label="Arrange"><h2>Arrange</h2><div id="arrangementOptions"></div><p id="arrangementHint" class="hint"></p><details id="arrangementSeedSettings"><summary>Repeat a direction</summary><label>Arrangement seed<input id="seed" value="first-set"></label></details></div>

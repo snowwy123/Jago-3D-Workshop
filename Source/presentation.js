@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import * as T from 'three';
 import {zipSync,strToU8} from 'fflate';
-import {readGLB} from './glb-import.js';
+import {readModel,modelFile} from './model-import.js';
 import {captureLook,applyLook} from './presentation-model.js';
 import {projectedCallouts} from './surface-artwork.js';
 import {creaseSVG} from './creases.js';
@@ -14,7 +14,7 @@ export function installPresentation(api) {
   let adjustment = null;
   let busy = false;
   let revision = 0;
-  const status = text => $('presentationStatus').textContent = text;
+  const status = text => $('presentationStatus').textContent = $('status').textContent = text;
   function sync() {
     const p = api.getProject(), object = api.current();
     $('surfaceObjectName').textContent = object?.name || 'Select an object';
@@ -169,13 +169,12 @@ export function installPresentation(api) {
     } catch(error) { status(error.message); }
   };
   $('importGLB').onclick=()=>$('glbFile').click();
-  $('glbFile').onchange=async event=>{
-    const file=event.target.files[0], p=api.getProject(), request=++revision;
-    event.target.value='';
-    if (!file) return;
+  async function importModel(files) {
+    const p=api.getProject(), request=++revision;
     try {
       status('Reading model…');
-      const objects=await readGLB(file,api.object);
+      await new Promise(done=>setTimeout(done,30));
+      const {objects,note}=await readModel(files,api.object,{room:64-p.objects.length});
       for (const object of objects) object.y+=p.surfaceHeight||0;
       const candidate=api.validate({...p,objects:[...p.objects,...objects]});
       await api.decodeAssets(candidate);
@@ -183,10 +182,23 @@ export function installPresentation(api) {
       if (api.commit(()=>api.getProject().objects.push(...objects))) {
         api.setSelection(objects.map(o=>o.id),objects[0].id);
         api.frameSelection();
-        status('Imported '+objects.length+' parts. Ctrl-click to select individual parts.');
+        status(note);
       }
     } catch(error) { status(error.message); }
+  }
+  $('glbFile').onchange=event=>{
+    const files=[...event.target.files];
+    event.target.value='';
+    if (files.length) importModel(files);
   };
+  // A model dropped anywhere on the window comes in, with any texture files dropped beside it.
+  addEventListener('dragover',event=>{if([...event.dataTransfer?.items||[]].some(item=>item.kind==='file')) event.preventDefault();});
+  addEventListener('drop',event=>{
+    const files=[...event.dataTransfer?.files||[]];
+    if (!files.some(file=>modelFile.test(file.name)) || document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    importModel(files);
+  });
   $('centreImported').onclick=()=>api.placeSelection('centre');
   $('restImported').onclick=()=>api.placeSelection('rest');
   $('scaleImported').onclick=()=>api.placeSelection('scale',+$('targetSize').value);

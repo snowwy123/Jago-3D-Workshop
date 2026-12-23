@@ -37,7 +37,7 @@ const {unzipSync,strFromU8} = require('fflate');
     [0x46546c67,2,rejected.length,external.length+padding,0x4e4f534a].forEach((value,index)=>rejected.writeUInt32LE(value,index*4));
     external.copy(rejected,20);
     await page.locator('#glbFile').setInputFiles({name:'External.glb',mimeType:'model/gltf-binary',buffer:rejected});
-    await page.waitForFunction(()=>document.querySelector('#presentationStatus').textContent.includes('Embed all buffers'));
+    await page.waitForFunction(()=>document.querySelector('#presentationStatus').textContent.includes('buffer.bin'));
     assert.equal(await page.evaluate(()=>JagoWorkshop.project.objects.length),parts);
     await page.evaluate(key=>JagoWorkshop.loadExampleFixture(key),'pleated-display');
     await page.waitForFunction(()=>JagoWorkshop.project.objects[0]?.sheet?.crease);
