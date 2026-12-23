@@ -1,21 +1,81 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jago 3D Workshop · experiment</title><style>/*APP_STYLE*/</style></head><body>
-<header><div class="brand"><span class="mark">◇</span><div>Jago <strong>3D Workshop</strong><small>Artwork into objects · experimental 0.13.0</small></div></div><button id="new">New</button><button id="open">Open</button><button id="save">Save project</button><select id="examples" aria-label="Examples"><option value="">Start with a study…</option></select><button id="undo">Undo</button><button id="redo">Redo</button><button id="recover">Recover autosave</button><select id="theme" aria-label="Appearance"><option>Sketchbook</option><option>Charcoal</option><option>Forest</option><option>Blueprint</option><option>Plum</option><option>Candy</option></select><button id="help">?</button></header>
-<main><aside id="make"><h2>Make something</h2><p class="hint">Start with a shape or bring your artwork. Every object stays editable.</p><div class="addGrid"><button data-add="shape">＋ Cut-out</button><button data-add="text">＋ Lettering</button><button data-add="lathe" title="A shape made by rotating a side profile, like a vase or bottle.">＋ Turned form</button><button id="import">＋ SVG / image</button><button data-add="box">＋ Block</button><button data-add="sphere">＋ Sphere</button><button data-add="torus">＋ Ring</button><button data-add="cone">＋ Cone</button><button data-add="cylinder">＋ Pedestal</button><button id="draw">＋ Draw outline</button></div><details><summary>More shapes &amp; starters</summary>
-<label>Editable shape<select id="primitivePicker"></select></label><button id="addPrimitive">Add shape</button>
-<label>Construction<select id="constructionPicker"><option>Ribbed shade</option><option>Layered sign</option><option>Relief badge</option><option>Radial sculpture</option><option>Label bottle</option><option>Label can</option></select></label>
-<button id="addConstruction">Add editable construction</button></details><div class="pair"><button id="openShadow">Shadow Lab…</button><button id="openSpecialist">Specialist tools…</button></div><h2>Your objects <small id="objectCount"></small></h2><input type="search" id="objectSearch" aria-label="Find objects by name or group" placeholder="Find objects…">
-<p id="objectSearchStatus" class="hint" role="status" hidden></p><div id="objects"></div><button id="importGLB" type="button">Import GLB model…</button><input id="glbFile" type="file" accept=".glb" hidden><div class="pair"><button id="duplicate">Duplicate</button><button id="delete">Delete</button></div><details><summary>Explore arrangements</summary><div id="arrangementOptions"></div><p id="arrangementHint" class="hint"></p><details id="arrangementSeedSettings"><summary>Repeat a direction</summary><label>Arrangement seed<input id="seed" value="first-set"></label></details></details><p class="hint">Units: millimetres. Drag an object handle to move it. Orbit empty space; scroll to zoom.</p></aside>
-<section class="stage"><div class="stageTop"><input id="projectName" aria-label="Project name"><button id="focus" title="Focus canvas · Shift F">Focus canvas</button><button id="output">Output…</button></div><div class="toolbar"><button data-mode="translate" class="active">W · Move</button><button data-mode="rotate">E · Rotate</button><button data-mode="scale">R · Scale</button><label class="inline"><input id="snap" type="checkbox"> Snap</label><label class="inline" id="floorToggle" title="Show the dry-stage floor and its shadows"><input id="floor" type="checkbox"> Floor</label><button id="frame">Frame set</button><button id="frameSelected">Frame object</button></div><div id="viewport"><canvas id="canvas"></canvas><svg id="projectionGuideOverlay" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg><div id="calloutOverlay" aria-hidden="true"></div><div id="viewLabel">Isometric · orthographic</div></div><div class="viewbar"><button data-view="front">Front</button><button data-view="side">Side</button><button data-view="top">Top</button><button data-view="isometric">Isometric</button><select id="projection" aria-label="Camera type"><option value="orthographic">Orthographic</option><option value="perspective">Perspective</option></select><select id="viewportQuality" aria-label="Viewport quality"><option value="balanced">Balanced preview</option><option value="quality">Full-quality preview</option></select><button id="play">▶ Play motion</button><input id="scrub" aria-label="Animation position" type="range" min="0" max="1" step=".001" value="0"></div><p id="status" role="status">Ready. This is an editable scene—try selecting a piece.</p></section>
-<div id="inspectorDivider" role="separator" aria-label="Resize inspector" aria-controls="inspector" aria-orientation="vertical" tabindex="0" title="Drag to resize. Use arrow keys or double-click to reset."></div><aside id="inspector"><nav><button data-tab="object" class="active">Object</button><button data-tab="scene">Light & camera</button></nav><details id="measurementTools"><summary>Fit &amp; measurements</summary><div class="pair"><label>Measure<select id="measureScope"><option value="selection">Selection</option><option value="visible">Visible objects</option></select></label><label>Units<select id="measureUnits"><option>mm</option><option>cm</option><option>in</option></select></label></div><button id="measureSelection" type="button">Refresh measurements</button><p id="measureReport" style="white-space:pre-line" class="hint" role="status">Measure the world bounds of the current selection.</p></details><details id="creaseTools" hidden><summary>Fold &amp; cut pattern</summary>
+<!doctype html>
+<html lang="en" data-theme="sketchbook">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jago 3D Workshop</title>
+<style>/*LOOK_STYLE*/</style>
+<style>/*APP_STYLE*/</style>
+</head>
+<body data-desk="object" data-part="shape">
+<div id="bar" role="banner">
+  <button id="benchBtn" popovertarget="appMenu" aria-haspopup="menu" title="Jago 3D Workshop menu"><span class="craft">Workshop</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
+  <nav id="tasks" aria-label="Settings">
+    <button data-tab="object" class="active">Object</button>
+    <button data-tab="scene">Light</button>
+    <button id="cameraTab">Camera</button>
+  </nav>
+  <div class="bar-tools">
+    <button id="undo" class="sq" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="redo" class="sq" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button id="findTool" class="sq" title="Find anything (Ctrl+K)" aria-label="Find anything"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></svg></button>
+    <button id="save" class="flat" title="Save project (Ctrl+S)">Save</button>
+    <button id="output" class="go">Export</button>
+  </div>
+</div>
+<div id="appMenu" class="menu" popover>
+  <button id="new">New set</button>
+  <button id="open">Open project…</button>
+  <button class="narrow" data-press="save">Save project</button>
+  <button id="recover">Recover autosave</button>
+  <button id="help">Help and shortcuts</button>
+  <label>Name<input id="projectName" aria-label="Project name"></label>
+  <label>Appearance<select id="theme" aria-label="Appearance"><option>Sketchbook</option><option>Charcoal</option><option>Paper</option><option>Forest</option><option>Blueprint</option><option>Plum</option><option>Candy</option></select></label>
+</div>
+
+<main>
+  <aside id="rail" aria-label="Add to the set">
+    <button data-add="shape" title="Add a cut-out shape"><svg class="i" viewBox="0 0 24 24"><path d="M4 17c2-8 5-11 8-11s6 3 8 11zM4 17v3h16v-3"/></svg><span>Cut-out</span></button>
+    <button data-add="text" title="Add solid lettering"><svg class="i" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Lettering</span></button>
+    <button id="draw" title="Draw an outline and make it solid"><svg class="i" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></svg><span>Draw</span></button>
+    <button id="import" title="Import SVG or image files"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 16l5-5 5 5 2-2 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><span>Artwork</span></button>
+    <button popovertarget="solidMenu" aria-haspopup="menu" title="Blocks, spheres, turned forms, constructions and models"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span>Solids</span></button>
+    <button popovertarget="sheetMenu" aria-haspopup="menu" title="Paper, fabric and Material surfaces"><svg class="i" viewBox="0 0 24 24"><path d="M4 6c4-3 6 3 10 0s4-1 6-2v14c-2 1-2 -1-6 2s-6-3-10 0z"/></svg><span>Sheet</span></button>
+    <button popovertarget="studyMenu" aria-haspopup="menu" title="Start from a finished study"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM4 13h7v7H4zM15 13h5v7h-5z"/></svg><span>Studies</span></button>
+    <span class="gap"></span>
+    <button id="openShadow" title="Shadow Lab: cast a silhouette"><svg class="i" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><path d="M12 12h8v8h-8zM9 10l3 3M4 13v7h5"/></svg><span>Shadow</span></button>
+    <button id="openSpecialist" title="Paper kits, stacked relief and perspective lettering"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h12l4 5-4 5H4zM8 7v10M12 7v10"/></svg><span>Paper kit</span></button>
+  </aside>
+  <aside id="make" aria-label="Objects">
+    <div class="head"><h2>Objects <small id="objectCount"></small></h2><button id="closeObjects" class="sq" title="Hide the object list" aria-label="Hide the object list"><svg class="i" viewBox="0 0 24 24"><path d="m14 7-5 5 5 5"/></svg></button></div>
+    <input type="search" id="objectSearch" aria-label="Find objects by name or group" placeholder="Find objects…">
+    <p id="objectSearchStatus" class="hint" role="status" hidden></p>
+    <div id="objects"></div>
+    <div class="objectActs"><button id="duplicate" class="btn" title="Duplicate (Ctrl+D)">Duplicate</button><button id="delete" class="btn" title="Delete (Del)">Delete</button></div>
+    <div id="setMenus" class="objectActs">
+      <button class="btn" popovertarget="lookMenu" aria-haspopup="menu">Looks…</button>
+      <button class="btn" popovertarget="arrangeMenu" aria-haspopup="menu">Arrange…</button>
+      <button class="btn" popovertarget="solidOpsMenu" aria-haspopup="menu">Combine…</button>
+    </div>
+  </aside>
+  <section class="stage">
+    <div id="viewport"><canvas id="canvas"></canvas><svg id="projectionGuideOverlay" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg><div id="calloutOverlay" aria-hidden="true"></div><div id="viewLabel">Isometric · orthographic</div></div>
+    <div id="toolPill" class="pill toolbar"><button data-mode="translate" class="active sq" title="Move (W)" aria-label="Move"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9.500 5.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500"/></svg></button><button data-mode="rotate" class="sq" title="Rotate (E)" aria-label="Rotate"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg></button><button data-mode="scale" class="sq" title="Scale (R)" aria-label="Scale"><svg class="i" viewBox="0 0 24 24"><path d="M4 13h7v7H4zM8 9V4h12v12h-5M14 10l6-6"/></svg></button><label class="check" title="Snap to the grid (G). Hold Shift to snap for a moment"><input id="snap" type="checkbox"> Snap</label></div>
+    <div id="viewPill" class="pill"><button id="objectsToggle" title="Show the object list" hidden>Objects</button><button id="frame" title="Frame the set (Shift+F)">Fit</button><button id="viewButton" popovertarget="viewMenu" aria-haspopup="menu" title="Views, projection and preview"></button><button id="focus" title="Hide everything but the canvas (Shift+F)">Focus canvas</button></div>
+    <p id="status" role="status">Ready. This is an editable scene—try selecting a piece.</p>
+    <div id="timeStrip" class="viewbar"><button id="play">▶ Play motion</button><input id="scrub" aria-label="Animation position" type="range" min="0" max="1" step=".001" value="0"></div>
+  </section>
+  <div id="inspectorDivider" role="separator" aria-label="Resize inspector" aria-controls="inspector" aria-orientation="vertical" tabindex="0" title="Drag to resize. Use arrow keys or double-click to reset."></div>
+  <aside id="inspector" class="fields" aria-label="Settings">
+    <div id="partTabs" class="seg" role="group" aria-label="Object settings"><button data-go="shape">Shape</button><button data-go="finish">Finish</button><button data-go="place">Place</button><button data-go="motion">Motion</button></div>
+    <section id="objectPanel"></section>
+    <section id="objectTools">
+<details data-part="shape" id="creaseTools" hidden><summary>Fold &amp; cut pattern</summary>
 <label class="inline"><input id="creaseEnabled" type="checkbox"> Use parallel creases</label>
 <p class="hint">Creases take precedence over cloth and soft bends while enabled. Flat SVG uses the sheet’s original dimensions.</p>
 <div class="pair"><label>Panels<select id="creasePanels"><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option><option>12</option></select></label><label>Panel tilt (°)<input id="creaseAngle" type="number" min="-75" max="75" step="1"></label></div>
-<button id="creaseExport" type="button">Save flat cut / score SVG</button></details><details id="presentationTools"><summary>Artwork, callouts &amp; looks</summary>
-<p id="surfaceObjectName" class="hint"></p>
-<details><summary>Position and scale selection</summary>
-<div class="pair"><button id="centreImported">Centre on X/Z</button><button id="restImported">Rest on surface</button></div>
-<label>Longest side (mm)<input id="targetSize" type="number" min="1" max="1000" value="150"></label>
-<button id="scaleImported">Scale selection to size</button></details>
+<button id="creaseExport" type="button">Save flat cut / score SVG</button></details>
+<section id="presentationTools" data-part="finish"><p id="surfaceObjectName" class="hint" hidden></p>
 <details><summary>Surface artwork</summary><button id="placeDecal">Choose artwork and place…</button>
 <input id="decalFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 <label>Placed artwork<select id="decalSelect"></select></label>
@@ -28,10 +88,40 @@
 <label>Look name<input id="lookName" maxlength="80"></label><button id="saveLook">Save current look</button>
 <label>Saved look<select id="lookSelect"></select></label><div class="pair"><button id="applyLook">Apply</button><button id="deleteLook">Remove</button></div>
 <label>Compare against<select id="compareAgainst"></select></label><button id="compareLooks">Compare looks</button></details>
-<p id="presentationStatus" class="hint" role="status"></p></details>
-<details id="linkedTools"><summary>Linked copies</summary>
+<p id="presentationStatus" class="hint" role="status"></p></section>
+<details data-part="place"><summary>Centre, rest and resize</summary>
+<div class="pair"><button id="centreImported">Centre on X/Z</button><button id="restImported">Rest on surface</button></div>
+<label>Longest side (mm)<input id="targetSize" type="number" min="1" max="1000" value="150"></label>
+<button id="scaleImported">Scale selection to size</button></details>
+<details data-part="place" id="measurementTools"><summary>Fit &amp; measurements</summary><div class="pair"><label>Measure<select id="measureScope"><option value="selection">Selection</option><option value="visible">Visible objects</option></select></label><label>Units<select id="measureUnits"><option>mm</option><option>cm</option><option>in</option></select></label></div><button id="measureSelection" type="button">Refresh measurements</button><p id="measureReport" style="white-space:pre-line" class="hint" role="status">Measure the world bounds of the current selection.</p></details>
+<details data-part="place" id="linkedTools"><summary>Linked copies</summary>
 <p class="hint" id="linkedStatus"></p><button id="makeLinked">Make linked copy</button>
-<div class="pair"><button id="linkedEditSource" hidden>Select source</button><button id="linkedDetach" hidden>Detach copy</button></div></details><section id="objectPanel"></section><section id="scenePanel" hidden><h2>Projection mapping</h2><label class="inline"><input id="showProjectionGuide" type="checkbox"> Show in viewport</label><svg id="sceneProjectionDiagram" viewBox="0 0 240 110" role="img" aria-label="Projector camera and mapped surfaces" style="width:100%;max-width:320px"></svg><p class="hint">Routing diagram · projector camera to output surfaces</p><ul id="sceneMappingSources" class="hint"></ul><button id="sceneProjection">Edit projection mapping…</button><h2>Light your set</h2><label>Studio lighting<select id="light"><option value="studio">Soft studio</option><option value="warm">Warm afternoon</option><option value="dramatic">Dramatic contrast</option></select></label><label>Strength<input id="lightPower" type="range" min=".1" max="3" step=".05"></label><label>Light direction<input id="lightAngle" type="range" min="-180" max="180" step="1"></label><label>Backdrop<input id="background" type="color"></label><label class="inline"><input id="grid" type="checkbox"> Measurement grid</label><h2>Named cameras</h2><input id="cameraName" placeholder="Camera name" aria-label="Camera name"><button id="saveCamera">Keep this camera</button><div id="cameras"></div><p class="hint">Orbiting changes your working camera. Kept cameras are saved with the project.</p></section></aside></main>
+<div class="pair"><button id="linkedEditSource" hidden>Select source</button><button id="linkedDetach" hidden>Detach copy</button></div></details>
+    </section>
+    <section id="scenePanel" hidden><h2>Projection mapping</h2><label class="inline"><input id="showProjectionGuide" type="checkbox"> Show in viewport</label><svg id="sceneProjectionDiagram" viewBox="0 0 240 110" role="img" aria-label="Projector camera and mapped surfaces" style="width:100%;max-width:320px"></svg><p class="hint">Routing diagram · projector camera to output surfaces</p><ul id="sceneMappingSources" class="hint"></ul><button id="sceneProjection">Edit projection mapping…</button><h2>Light your set</h2><label>Studio lighting<select id="light"><option value="studio">Soft studio</option><option value="warm">Warm afternoon</option><option value="dramatic">Dramatic contrast</option></select></label><label>Strength<input id="lightPower" type="range" min=".1" max="3" step=".05"></label><label>Light direction<input id="lightAngle" type="range" min="-180" max="180" step="1"></label><label>Backdrop<input id="background" type="color"></label><label class="inline"><input id="grid" type="checkbox"> Measurement grid</label><h2>Named cameras</h2><input id="cameraName" placeholder="Camera name" aria-label="Camera name"><button id="saveCamera">Keep this camera</button><div id="cameras"></div><p class="hint">Orbiting changes your working camera. Kept cameras are saved with the project.</p></section>
+  </aside>
+</main>
+
+<div id="solidMenu" class="menu fields" popover data-stay aria-label="Solids"><h2>Solids</h2>
+  <div class="addGrid"><button data-add="box">Block</button><button data-add="sphere">Sphere</button><button data-add="torus">Ring</button><button data-add="cone">Cone</button><button data-add="cylinder">Pedestal</button><button data-add="lathe" title="A shape made by rotating a side profile, like a vase or bottle.">Turned form</button></div>
+  <h3>More shapes and starters</h3>
+  <label>Editable shape<select id="primitivePicker"></select></label><button id="addPrimitive">Add shape</button>
+<label>Construction<select id="constructionPicker"><option>Ribbed shade</option><option>Layered sign</option><option>Relief badge</option><option>Radial sculpture</option><option>Label bottle</option><option>Label can</option></select></label>
+<button id="addConstruction">Add construction</button>
+  <h3>Models</h3><button id="importGLB" type="button" class="btn">Import GLB model…</button><input id="glbFile" type="file" accept=".glb" hidden></div>
+<div id="sheetMenu" class="menu fields" popover data-stay aria-label="Sheets"></div>
+<div id="studyMenu" class="menu" popover aria-label="Studies"><h2>Start with a study</h2><select id="examples" aria-label="Examples" hidden><option value="">Start with a study…</option></select></div>
+<div id="arrangeMenu" class="menu fields" popover data-stay aria-label="Arrange"><h2>Arrange</h2><div id="arrangementOptions"></div><p id="arrangementHint" class="hint"></p><details id="arrangementSeedSettings"><summary>Repeat a direction</summary><label>Arrangement seed<input id="seed" value="first-set"></label></details></div>
+<div id="lookMenu" class="menu fields" popover data-stay aria-label="Looks"></div>
+<div id="solidOpsMenu" class="menu fields" popover data-stay aria-label="Combine solids"></div>
+<div id="viewMenu" class="menu fields" popover data-stay aria-label="View"><h2>View</h2>
+  <div class="addGrid"><button data-view="front" title="Front (1)">Front</button><button data-view="side" title="Side (3)">Side</button><button data-view="top" title="Top (7)">Top</button><button data-view="isometric">Isometric</button></div>
+  <label>Camera<select id="projection" aria-label="Camera type"><option value="orthographic">Orthographic</option><option value="perspective">Perspective</option></select></label>
+  <label>Preview<select id="viewportQuality" aria-label="Viewport quality"><option value="balanced">Balanced</option><option value="quality">Full quality</option></select></label>
+  <label class="check" id="floorToggle" title="Show the dry-stage floor and its shadows"><input id="floor" type="checkbox"> Floor</label>
+  <label class="check" title="Show Shape, Finish, Place and Motion as one long list"><input id="allSettings" type="checkbox"> Show all object settings together</label>
+  <button id="frameSelected" class="btn">Frame object</button></div>
+
 <input id="projectFile" type="file" accept=".jago3d,.json" hidden><input id="assetFile" type="file" accept=".svg,.png,.jpg,.jpeg,.webp" multiple hidden>
 <dialog id="outputDialog"><h2>Use your creation</h2><div class="outputTabs"><button data-out="image" class="active">Image</button><button data-out="model">3D scene</button><button data-out="print">3D print</button><button data-out="project">Projection</button></div><section id="out-image"><details><summary>Presentation sheet</summary>
 <p>Three views from named cameras or automatic views, a contact sheet, and the flat cut pattern when a folded sheet is selected.</p>
@@ -67,4 +157,7 @@
 </section><p id="specialistStatus" class="hint" role="status"></p><button id="closeSpecialist">Close</button></dialog>
 <dialog id="compareLookDialog"><h2>Compare saved looks</h2><div id="compareLookViews"></div><form method="dialog"><button>Done</button></form></dialog><dialog id="drawDialog"><h2 id="drawTitle">Draw a cut-out</h2><p id="drawHint">Click points around an outline. Finish closes the shape. Coordinates are in millimetres.</p><canvas id="drawing" width="540" height="360"></canvas><div class="pair"><button id="drawUndo">Undo point</button><button id="drawClear">Clear</button><button id="drawFinish" class="primary">Make object</button><button id="drawCancel">Cancel</button></div></dialog>
 <dialog id="helpDialog"><h2>Welcome to your 3D workshop</h2><p>Shift+F toggles Focus canvas. F frames the set.</p><p>Make dimensional artwork and little creative sets. Start with an example, then select an object to change its construction, material or placement.</p><p>Move / Rotate / Scale handles edit the selected object. Drag empty space to orbit, right-drag to pan and scroll to zoom. Front and Isometric get you back to a useful view.</p><p>Save project keeps artwork, construction, cameras and lighting together. The last completed edit is also autosaved locally; Recover autosave never replaces your set without asking.</p><p>SVG imports need simple filled paths and outlined lettering. Images become textured cards. Built-in lettering uses one bundled Latin typeface; use outlined SVG for your own fonts.</p><p>This is an independent experiment. Projection and printing are early workflows with explicit checks and limits. No cloud or account is used.</p><button id="helpClose" class="primary">Let's make something</button></dialog>
-<script>/*APP_SCRIPT*/</script></body></html>
+<script>/*LOOK*/</script>
+<script>/*APP_SCRIPT*/</script>
+<script>/*SHELL*/</script>
+</body></html>

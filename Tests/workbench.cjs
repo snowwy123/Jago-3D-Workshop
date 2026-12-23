@@ -1,6 +1,6 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PATH),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 (async()=>{const root=path.resolve(__dirname,'..'),browser=await chromium.launch({channel:'msedge',headless:true}),p=await browser.newPage({viewport:{width:1600,height:1050},acceptDownloads:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});p.on('dialog',d=>d.accept());try{
- await p.goto('file:///'+root.replaceAll('\\','/')+'/Jago-3D-Workshop.html');await p.waitForFunction(()=>window.JagoWorkshop?.ready);
+ await require('./reach.cjs')(p);await p.goto('file:///'+root.replaceAll('\\','/')+'/Jago-3D-Workshop.html');await p.waitForFunction(()=>window.JagoWorkshop?.ready);
  await p.locator('#groupObjects').click();assert.match(await p.locator('#status').textContent(),/at least two/);
  await p.locator('#objects .objectRow button').nth(2).click({modifiers:['Control']});await p.locator('#groupObjects').click();let data=await p.evaluate(()=>JagoWorkshop.project);assert.equal(data.objects[0].group,data.objects[1].group);assert.ok(data.objects[0].group);
  await p.getByText('Surface detail & moving light',{exact:true}).click();await p.locator('#detail-emission').fill('3');await p.locator('#detail-emission').press('Tab');await p.locator('#detail-emissionMode').selectOption('travel');await p.locator('#detail-pattern').selectOption('stripes');

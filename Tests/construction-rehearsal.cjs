@@ -11,9 +11,9 @@ const {pathToFileURL}=require('node:url');
     const errors=[];
     p.on('pageerror',error=>errors.push(error.message));
     p.on('dialog',dialog=>dialog.accept());
-    await p.goto(pathToFileURL(path.resolve(__dirname,'../Jago-3D-Workshop.html')).href);
+    await require('./reach.cjs')(p);await p.goto(pathToFileURL(path.resolve(__dirname,'../Jago-3D-Workshop.html')).href);
     await p.waitForFunction(()=>window.JagoWorkshop?.ready);
-    await p.getByText('More shapes & starters',{exact:true}).click();
+    
     await p.locator('#primitivePicker').selectOption('tube');
     await p.locator('#addPrimitive').click();
     assert.equal(await p.evaluate(()=>JagoWorkshop.project.objects.at(-1).type),'tube');

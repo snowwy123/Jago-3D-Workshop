@@ -20,7 +20,7 @@ const {unzipSync,strFromU8}=require('fflate');
       await click(id);
       return fs.readFile(await (await pending).path());
     };
-    await page.goto(pathToFileURL(path.resolve(__dirname,'../Jago-3D-Workshop.html')).href);
+    await require('./reach.cjs')(page);await page.goto(pathToFileURL(path.resolve(__dirname,'../Jago-3D-Workshop.html')).href);
     await page.waitForFunction(()=>window.JagoWorkshop?.ready);
     assert.deepEqual(await page.locator('#examples option').evaluateAll(options=>options.map(option=>option.value)),
       ['', 'shadow-relay','signal-pavilion','paper-delta','strata-relief','viewpoint-offset','ocean-breakwater','prism-poster','afterimage-mapping','kinetic-orbit','moonlit-coast']);
@@ -97,7 +97,7 @@ const {unzipSync,strFromU8}=require('fflate');
       'strata-relief':'Strata · layered sculpture','viewpoint-offset':'Offset · perspective lettering', 'ocean-breakwater':'Breakwater · ocean stage', 'prism-poster':'Prism · crumpled holographic poster', 'afterimage-mapping':'Afterimage · projection mapping','kinetic-orbit':'Kinetic Orbit · animated sculpture','moonlit-coast':'Moonlit coast · night ocean'
     };
     for(const [key,name] of Object.entries(names)){
-      await select('examples',key);
+      await page.evaluate(k=>JagoLook.choose(document.getElementById('examples'),k),key);
       await page.waitForFunction(name=>JagoWorkshop.project.name===name,name);
       await click('output');
       await page.locator('[data-out=image]').click();
@@ -107,7 +107,7 @@ const {unzipSync,strFromU8}=require('fflate');
       await fs.writeFile(path.join(checks,key+'.png'),await download('png'));
       await page.keyboard.press('Escape');
     }
-    await select('examples','paper-delta');
+    await page.evaluate(k=>JagoLook.choose(document.getElementById('examples'),k),'paper-delta');
     await page.waitForFunction(()=>JagoWorkshop.project.name==='Delta · paper prism');
     await click('openSpecialist');
     assert.equal(await page.locator('#kitType').inputValue(),'prism');
