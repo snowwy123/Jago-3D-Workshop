@@ -23,7 +23,7 @@ const {unzipSync,strFromU8}=require('fflate');
     await require('./reach.cjs')(page);await page.goto(pathToFileURL(path.resolve(__dirname,'../Jago-3D-Workshop.html')).href);
     await page.waitForFunction(()=>window.JagoWorkshop?.ready);
     assert.deepEqual(await page.locator('#examples option').evaluateAll(options=>options.map(option=>option.value)),
-      ['','balloon-party','quiet-objects','paper-town','podium','bent-words','shadow-relay','prism-poster','kinetic-orbit','ocean-breakwater','moonlit-coast','signal-pavilion','afterimage-mapping','viewpoint-offset','strata-relief','paper-delta']);
+      ['','balloon-party','quiet-objects','morning-coffee','paper-town','podium','bent-words','shadow-relay','prism-poster','kinetic-orbit','ocean-breakwater','moonlit-coast','signal-pavilion','afterimage-mapping','viewpoint-offset','strata-relief','paper-delta']);
     await click('openShadow');
     await page.waitForFunction(()=>document.querySelector('#shadowCanvas').getContext('2d').getImageData(320,240,1,1).data[3]===255);
     const mask=await download('shadowPNG');

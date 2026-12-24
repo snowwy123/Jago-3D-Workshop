@@ -6,6 +6,7 @@ import {captureLook} from './presentation-model.js';
 export const studies = [
   ['balloon-party','Balloon type · puffed lettering'],
   ['quiet-objects','Quiet objects · still life'],
+  ['morning-coffee','Morning coffee · still life with steam'],
   ['paper-town','Paper town · little scene'],
   ['podium','Podium · product stage'],
   ['bent-words','Bent words · twist and wrap'],
@@ -99,6 +100,24 @@ const making={
       cut('tree','Garden pines',{width:18,height:32,x:34,z:34,colour:'#2d6d55',edge:'#1e4e3d',count:3,spacing:18}),
       object('form',{name:'Garden stones',form:'pebble',formAmount:40,width:12,height:7,depth:10,x:-30,z:44,count:4,spacing:17,twist:40,colour:'#e8dcc4'}),
       cut('mushroom','Mushroom',{width:14,height:16,puffy:true,depth:9,x:-96,z:46,colour:'#cf4f3b'})
+    ];
+  },
+  'morning-coffee'(p,object){
+    sweepStage(p,'Morning coffee','#f0c9a4',{from:[70,235,400],at:[4,70,0],angle:-52,elevation:36,lightPower:.82,fillPower:.4,ambientPower:.34,environmentPower:.55,duration:4,animationMode:'objects'});
+    const steam=(name,x,z,height,phase)=>object('form',{name,form:'spring',formAmount:2,width:17,height,depth:17,x,y:80,z,colour:'#fffaf0',finish:'pearl',motion:'spin',motionAxis:'y',motionCycles:1,motionPhase:phase});
+    p.objects=[
+      object('cylinder',{name:'Morning sun',width:176,height:7,depth:176,dimensionsXYZ:true,x:34,y:88,z:-84,rx:90,colour:'#e8703f',edge:'#c4542a',finish:'paper'}),
+      object('cylinder',{name:'Saucer',width:140,height:6,depth:140,dimensionsXYZ:true,x:-8,colour:'#fdf3e3',finish:'ceramic'}),
+      object('cylinder',{name:'Saucer ring',width:96,height:3,depth:96,dimensionsXYZ:true,x:-8,y:5,colour:'#e9b44c',finish:'ceramic'}),
+      object('tube',{name:'Mug',width:88,height:76,depth:88,wall:6,x:-8,y:8,colour:'#1f6a6e',finish:'enamel'}),
+      object('tube',{name:'Mug lip',width:90,height:5,depth:90,wall:8,x:-8,y:82,colour:'#fdf3e3',finish:'enamel'}),
+      object('torus',{name:'Mug handle',width:50,height:50,depth:12,x:40,y:22,z:0,colour:'#1f6a6e',finish:'enamel'}),
+      object('cylinder',{name:'Coffee',width:77,height:66,depth:77,dimensionsXYZ:true,x:-8,y:9,colour:'#4a2010',finish:'rubber'}),
+      object('shape',{name:'Milk heart',shape:'heart',width:32,height:32,depth:1.2,bevel:.2,x:-8,y:75.8,z:6,rx:-90,colour:'#f3dcb8',edge:'#f3dcb8',finish:'paper'}),
+      steam('Steam one',-24,-6,58,0),steam('Steam two',4,-10,78,.38),
+      object('cylinder',{name:'Biscuit below',width:54,height:11,depth:54,dimensionsXYZ:true,x:98,z:34,colour:'#d79a4e',finish:'speckle'}),
+      object('cylinder',{name:'Biscuit above',width:52,height:11,depth:52,dimensionsXYZ:true,x:93,y:11,z:30,ry:40,colour:'#e2ab60',finish:'speckle'}),
+      object('form',{name:'Sugar cubes',form:'rounded',formAmount:22,width:17,height:17,depth:17,x:-104,z:34,ry:24,colour:'#fffaf0',finish:'concrete',count:2,spacing:22,twist:18})
     ];
   },
   podium(p,object){
