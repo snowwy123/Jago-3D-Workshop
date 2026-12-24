@@ -225,3 +225,4 @@ dialog .saveCreation :is(input,button:not(.primary)){background:var(--j-panel)}
 #studyMenu button img{width:100%;aspect-ratio:31/20;object-fit:cover;margin-bottom:6px}
 #studyMenu button{text-indent:10px}
 #studyMenu small{font-size:12px;font-weight:500;opacity:.75}
+#splitPreview{width:100%;height:auto;border-radius:12px;background:#eef0ef}
