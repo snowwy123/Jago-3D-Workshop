@@ -315,5 +315,5 @@ export function installPresentation(api) {
     } catch(error) { status(error.message); }
     finally {busy=false;}
   };
-  return {sync,place,draw};
+  return {sync,place,draw,importModel};
 }
