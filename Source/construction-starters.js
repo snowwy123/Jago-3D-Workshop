@@ -33,7 +33,7 @@ export function construction(name, object) {
   switch (name) {
     case 'Label bottle': return [
       part('lathe',{name:'Bottle body · apply wrap here',width:63,height:142,depth:63,colour:'#94aba0',
-        profile:[[29,0],[31,3],[31,99],[28,111],[13,124],[12,140],[12,142]]}),
+        profile:[[29,0],[31,3],[31,99],[28,111],[13,124],[12,140],[12,142]],profileSmooth:true}),
       part('cylinder',{name:'Bottle cap',width:27,height:15,depth:27,y:141,colour:'#39505a',finish:'metal'})
     ];
     case 'Label can': return [
@@ -43,22 +43,22 @@ export function construction(name, object) {
       part('torus',{name:'Pull tab',width:18,height:12,depth:1.5,y:115,rx:90,colour:'#7e9297',finish:'metal'})
     ];
     case 'Ribbed shade': return [
-      part('box',{name:'Shade rib',width:6,height:92,depth:12,colour:'#e9bd82',count:16,arrangement:'ring',spread:44,y:46}),
-      part('torus',{name:'Top rim',width:110,height:110,depth:4,rx:90,y:94,colour:'#734e37'}),
-      part('torus',{name:'Bottom rim',width:110,height:110,depth:4,rx:90,y:4,colour:'#734e37'})
+      part('box',{name:'Shade rib',width:6,height:92,depth:12,colour:'#e9bd82',count:16,arrangement:'ring',spread:48,y:2}),
+      part('torus',{name:'Top rim',width:110,height:110,depth:4,rx:90,y:94,z:-55,colour:'#734e37'}),
+      part('torus',{name:'Bottom rim',width:110,height:110,depth:4,rx:90,y:2,z:-55,colour:'#734e37'})
     ];
     case 'Layered sign': return [
-      part('box',{name:'Sign backing',width:165,height:82,depth:8,y:45,colour:'#244751'}),
-      part('shape',{name:'Raised sign face',shape:'rectangle',width:146,height:67,depth:3,y:12,z:5,colour:'#d3ad73'}),
-      part('text',{name:'Editable lettering',text:'STUDIO',width:112,height:25,depth:3,y:27,z:9,colour:'#244751'})
+      part('box',{name:'Sign backing',width:165,height:82,depth:8,y:0,colour:'#244751'}),
+      part('shape',{name:'Raised sign face',shape:'rectangle',width:146,height:67,depth:3,y:7.5,z:5.5,colour:'#d3ad73'}),
+      part('text',{name:'Editable lettering',text:'STUDIO',width:112,height:25,depth:3,y:28.5,z:8.5,colour:'#244751'})
     ];
     case 'Relief badge': return [
       part('cylinder',{name:'Badge blank',width:90,height:8,depth:90,rx:90,y:47,colour:'#274f57'}),
-      part('shape',{name:'Relief star',shape:'star',width:65,height:60,depth:3,y:12,z:4,colour:'#e8c485'})
+      part('shape',{name:'Relief star',shape:'star',width:65,height:60,depth:3,y:19,z:9.5,colour:'#e8c485'})
     ];
     case 'Radial sculpture': return [
-      part('wedge',{name:'Repeating wedge',width:25,height:60,depth:38,y:32,count:12,arrangement:'ring',spread:45,colour:'#ce7857'}),
-      part('cylinder',{name:'Plinth',width:135,height:7,depth:135,y:3.5,colour:'#485e64'})
+      part('wedge',{name:'Repeating wedge',width:25,height:60,depth:38,y:7,count:12,arrangement:'ring',spread:45,colour:'#ce7857'}),
+      part('cylinder',{name:'Plinth',width:135,height:7,depth:135,y:0,colour:'#485e64'})
     ];
     default: throw Error('Choose a construction starter.');
   }

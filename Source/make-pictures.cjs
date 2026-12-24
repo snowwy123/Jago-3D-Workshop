@@ -21,7 +21,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright'), fs = 
       made['solid:' + key] = await shot({ type: form ? 'form' : key, form, formAmount: f?.[7], width, height, depth, wall: 8, colour, edge, finish: 'enamel' });
     }
     for (const [k] of W.finishes) made['finish:' + k] = await shot({ type: 'sphere', width: 90, height: 90, depth: 90, colour: W.suggested[k]?.[0] || '#cf6a45', edge, finish: k });
-    for (const [k] of W.outlines) made['outline:' + k] = await shot({ type: 'shape', shape: k, width: k === 'bottle' || k === 'bolt' || k === 'tree' ? 60 : 96, height: k === 'ribbon' || k === 'cloud' ? 62 : k === 'arch' ? 66 : 92, depth: 9, colour: '#23434a', edge: '#23434a', finish: 'ink' }, true);
+    for (const [k] of W.outlines) made['outline:' + k] = await shot({ type: 'shape', shape: k, width: k === 'bottle' || k === 'bolt' || k === 'tree' ? 60 : 96, height: ['ribbon', 'cloud', 'puffs', 'banner', 'fish'].includes(k) ? 62 : k === 'arch' ? 66 : 92, depth: 9, colour: '#23434a', edge: '#23434a', finish: 'ink' }, true);
     for (const o of document.getElementById('examples').options) if (o.value) {
       const was = W.project.name; JagoLook.choose(document.getElementById('examples'), o.value);
       for (let i = 0; i < 100 && W.project.name === was; i++) await new Promise((r) => setTimeout(r, 50));

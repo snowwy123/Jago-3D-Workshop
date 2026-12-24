@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: MIT
+// Rounds a turned form between its points without ever bulging past them (monotone cubic).
+export function smoothProfile(p){const n=p.length;if(n<3)return p;const h=[],d=[],m=[];for(let i=0;i<n-1;i++){h[i]=Math.max(1e-6,p[i+1][1]-p[i][1]);d[i]=(p[i+1][0]-p[i][0])/h[i];}m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]);const out=[];for(let i=0;i<n-1;i++)for(let k=0;k<10;k++){const u=k/10,a=u*u,b=a*u;out.push([(2*b-3*a+1)*p[i][0]+(b-2*a+u)*h[i]*m[i]+(3*a-2*b)*p[i+1][0]+(b-a)*h[i]*m[i+1],p[i][1]+u*h[i]]);}out.push(p[n-1].slice());return out;}

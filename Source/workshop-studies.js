@@ -9,6 +9,8 @@ export const studies = [
   ['morning-coffee','Morning coffee · still life with steam'],
   ['paper-town','Paper town · little scene'],
   ['podium','Podium · product stage'],
+  ['curio-shelf','Curio shelf · stone, glaze and metal'],
+  ['window-garden','Window garden · cut-out shapes'],
   ['bent-words','Bent words · twist and wrap'],
   ['shadow-relay','Shadow Relay · light study'],
   ['prism-poster','Prism · crumpled holographic poster'],
@@ -131,6 +133,43 @@ const making={
       object('sphere',{name:'Pearl',width:22,height:22,depth:22,dimensionsXYZ:true,x:52,y:14,z:30,colour:'#f4e6e2',finish:'pearl',count:1}),
       object('form',{name:'Soft leaf block',form:'rounded',formAmount:80,width:30,height:18,depth:30,x:-54,y:14,z:22,colour:'#7d9a6d',finish:'rubber'}),
       object('shape',{name:'Leaves',shape:'leaf',width:22,height:74,depth:7,puffy:true,x:-74,y:0,z:-26,count:3,spacing:20,twist:24,warpBend:26,warpBendWay:'lean',colour:'#34695a',finish:'ceramic'})
+    ];
+  },
+  'curio-shelf'(p,object){
+    sweepStage(p,'Curio shelf','#35505a',{from:[60,150,430],at:[0,70,0],angle:-46,elevation:44,lightPower:.85,fillPower:.5,ambientPower:.42,environmentPower:.7});
+    const vase=(name,profile,width,height,x,y,z,extra)=>object('lathe',{name,profile,profileSmooth:true,width,height,x,y,z,...extra});
+    p.objects=[
+      object('box',{name:'Lower shelf',width:230,height:9,depth:70,y:0,soften:1.5,colour:'#b98350',edge:'#b98350',finish:'oak'}),
+      object('box',{name:'Upper shelf',width:150,height:8,depth:52,x:-36,y:92,z:-8,soften:1.5,colour:'#b98350',edge:'#b98350',finish:'oak'}),
+      object('box',{name:'Shelf uprights',width:9,height:83,depth:46,x:-36,y:9,z:-8,colour:'#a87443',edge:'#a87443',finish:'oak',count:2,spacing:128}),
+      vase('Crackle vase',[[15,0],[24,14],[27,30],[17,50],[10,62],[14,72]],48,68,-76,9,8,{colour:'#8fbfb4',finish:'crackle'}),
+      object('form',{name:'Banded egg',form:'egg',width:34,height:44,depth:34,x:-32,y:9,z:12,colour:'#1d8a63',finish:'malachite'}),
+      vase('Hammered bowl',[[11,0],[22,8],[31,20],[34,30]],64,30,72,9,4,{hollow:true,wall:2.4,colour:'#c9793f',finish:'hammered'}),
+      object('sphere',{name:'Shell orb',width:27,height:27,depth:27,dimensionsXYZ:true,x:72,y:17,z:4,colour:'#e6e2dd',finish:'shell'}),
+      object('cylinder',{name:'Marble plinth',width:36,height:20,depth:36,dimensionsXYZ:true,x:-78,y:100,z:-6,colour:'#efece6',finish:'veined'}),
+      object('form',{name:'Marble knot',form:'knot',width:38,height:38,depth:20,x:-78,y:120,z:-6,ry:28,colour:'#efece6',finish:'veined'}),
+      object('sphere',{name:'Striped ball',width:36,height:36,depth:36,dimensionsXYZ:true,x:-30,y:100,z:-4,rz:24,colour:'#d9573f',finish:'stripe'}),
+      vase('Bud vase',[[12,0],[17,10],[15,22],[5,36],[4,56],[6,62]],25,52,14,100,-6,{colour:'#e0a13c',finish:'enamel'}),
+      object('shape',{name:'Paper daisy',shape:'daisy',width:34,height:34,depth:4,bevel:1,x:14,y:146,z:-3,rz:10,colour:'#fbf3e6',edge:'#e6d3b8',finish:'paper'}),
+      object('shape',{name:'Keepsake bird',shape:'bird',width:40,height:33,depth:9,bevel:2,x:21,y:9,z:18,colour:'#d9573f',edge:'#b5432e',finish:'oak'})
+    ];
+  },
+  'window-garden'(p,object){
+    sweepStage(p,'Window garden','#9ccbd0',{from:[30,130,470],at:[-10,76,0],angle:-46,elevation:44,lightPower:.8,fillPower:.42,ambientPower:.36,environmentPower:.55,duration:6,animationMode:'objects'});
+    const cut=(shape,name,extra)=>object('shape',{name,shape,depth:8,bevel:1.2,finish:'paper',...extra});
+    const stem=(name,x,z,height)=>object('cylinder',{name,width:4,height,depth:4,dimensionsXYZ:true,x,y:26,z,colour:'#3f7d56',finish:'paper'});
+    p.objects=[
+      object('box',{name:'Window box',width:210,height:34,depth:46,soften:3,colour:'#c65f3c',edge:'#c65f3c',finish:'crackle'}),
+      object('box',{name:'Soil',width:198,height:4,depth:36,y:32,colour:'#4b2e22',edge:'#4b2e22',finish:'speckle'}),
+      cut('puffs','Big cloud',{width:104,height:56,x:-66,y:128,z:-54,puffy:true,colour:'#fdf8ee',motion:'sway',motionAmount:5,motionCycles:1}),
+      cut('circle','Sun',{width:58,height:58,x:76,y:134,z:-60,colour:'#f3b63d',edge:'#d58f25'}),
+      stem('Daisy stem',-70,2,62),cut('daisy','White daisy',{width:52,height:52,x:-70,y:66,z:6,colour:'#fdf6e9',edge:'#e9d5b5'}),object('sphere',{name:'Daisy centre',width:14,height:14,depth:9,dimensionsXYZ:true,x:-70,y:85,z:11,colour:'#f0ac2e',finish:'enamel'}),
+      stem('Pink stem',-18,-4,40),cut('daisy','Pink daisy',{width:44,height:44,x:-18,y:50,z:0,colour:'#e98a96',edge:'#c9606f'}),object('sphere',{name:'Pink centre',width:12,height:12,depth:8,dimensionsXYZ:true,x:-18,y:66,z:5,colour:'#fbe3a6',finish:'enamel'}),
+      cut('clover','Clover',{width:54,height:64,x:28,y:32,z:6,colour:'#4d9a63',edge:'#33734a'}),
+      cut('leaf','Leaves',{width:17,height:50,depth:5,x:74,y:32,z:0,puffy:true,count:3,spacing:17,twist:18,warpBend:22,warpBendWay:'lean',colour:'#3f8a63',finish:'ceramic'}),
+      cut('butterfly','Butterfly',{width:42,height:38,depth:4,x:24,y:106,z:18,ry:-24,rz:12,colour:'#3f6fb5',edge:'#2b4f86',motion:'float',motionAmount:6,motionCycles:2}),
+      cut('cat','Window cat',{width:42,height:40,depth:14,bevel:3,x:-92,y:0,z:44,ry:14,colour:'#2f3b45',edge:'#222c34',finish:'velvet'}),
+      cut('bird','Robin',{width:32,height:27,depth:9,bevel:2,x:88,y:34,z:20,colour:'#d9573f',edge:'#a83f2b',finish:'ceramic'})
     ];
   },
   'bent-words'(p,object){

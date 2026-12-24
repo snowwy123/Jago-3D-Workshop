@@ -15,6 +15,7 @@ Browser checks need Playwright and Edge: set `PLAYWRIGHT_PATH`, then run `node T
 ## Making tools (0.17)
 
 - `forms.js`: the extra solids (one object type, `form`). `outlines.js`: cut-out silhouettes. `finishes.js`: surfaces. Add an entry to the list in the file and it appears in the picture grid.
+- Turned forms take `profileSmooth` (a rounded profile between points); new ones have it, saved ones keep their straight segments.
 - `reshape.js`: twist, taper, bend, bulge, ripple and rough edges, stored as flat `warp…` settings so any object can use them, and `balloon`, which puffs an outline up. Both must return a closed solid; `Tests/making.test.mjs` checks that.
 - `typeface.js` reads TrueType files. Built-in lettering faces are in `Source/Type`; run `node Source/make-typefaces.mjs` after changing them. A person's own font is stored in their project.
 - Pictures in the grids and the Studies menu come from `pictures.json`. After changing a form, outline, finish or study: `node build.mjs`, `node Source/make-pictures.cjs`, `node build.mjs`.
