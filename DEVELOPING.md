@@ -31,3 +31,7 @@ Browser checks need Playwright and Edge: set `PLAYWRIGHT_PATH`, then run `node T
 ## Send
 
 `Source/suite-bridge.js` and `Source/JagoSendHost.cs` are copies. Edit them in `Jago-Suite/Suite/shared` and run `node sync-bridge.cjs` there. `Source/suite-send.js` holds what the Workshop itself sends and receives. Check with `node Jago-Suite/Suite/Tests/send-routes.cjs workshop`.
+
+## Land worn by rain (0.25)
+
+`land-maker.js` shapes the ground, `land-carve.js` rains on it (a copy of the one in Pulse and World), and `reliefMesh` closes it into a solid that goes in through the STL importer. Check: Tests/land.cjs.
