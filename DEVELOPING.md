@@ -35,3 +35,7 @@ Browser checks need Playwright and Edge: set `PLAYWRIGHT_PATH`, then run `node T
 ## Land worn by rain (0.25)
 
 `land-maker.js` shapes the ground, `land-carve.js` rains on it (a copy of the one in Pulse and World), and `reliefMesh` closes it into a solid that goes in through the STL importer. Check: Tests/land.cjs.
+
+## In a Workscape tab (0.26)
+
+**Source/WorkspaceClient.cs** places the window in a tab and carries out Workscape's commands; it matches Pulse's copy apart from `surface`, which brings a Material surface into an empty set. **Source/session.js** is the page's side: read the set, put one back, say whether it has changed, rest behind another tab. A recording keeps going when its tab is hidden, and the workspace cannot be saved until it stops. Workscape opens copies older than 0.26 in their own window.
