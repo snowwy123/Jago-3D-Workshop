@@ -225,4 +225,8 @@ dialog .saveCreation :is(input,button:not(.primary)){background:var(--j-panel)}
 #studyMenu button img{width:100%;aspect-ratio:31/20;object-fit:cover;margin-bottom:6px}
 #studyMenu button{text-indent:10px}
 #studyMenu small{font-size:12px;font-weight:500;opacity:.75}
-#splitPreview{width:100%;height:auto;border-radius:12px;background:#eef0ef}
+#wallPreview{touch-action:none;cursor:grab}
+#splitPreview,#wallPreview{width:100%;height:auto;border-radius:12px;background:#eef0ef}
+/* Moulding */
+#mouldMenu{width:min(590px,92vw)}#mouldMenu .pictureGrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}#mouldMenu .pictureGrid img{width:76px;height:76px}#mouldMenu .pictureGrid button:disabled{opacity:.4}
+body.moulding #canvas{cursor:progress}

@@ -5,6 +5,7 @@ import {captureLook} from './presentation-model.js';
 
 export const studies = [
   ['balloon-party','Balloon type · puffed lettering'],
+  ['loose-line','Loose line · drawn tubes and ribbons'],
   ['quiet-objects','Quiet objects · still life'],
   ['morning-coffee','Morning coffee · still life with steam'],
   ['paper-town','Paper town · little scene'],
@@ -73,6 +74,17 @@ const making={
       object('shape',{name:'Star balloon',shape:'star',puffy:true,width:50,height:50,depth:20,x:-98,y:88,z:-22,rz:14,colour:'#1f6a6e',finish:'enamel',...bob(.55)}),
       object('shape',{name:'Cloud balloon',shape:'cloud',puffy:true,width:56,height:32,depth:24,x:-78,y:6,z:44,ry:12,colour:'#fbf1e4',finish:'pearl'}),
       object('form',{name:'Little spring',form:'spring',formAmount:6,width:22,height:38,depth:22,x:86,y:0,z:42,rz:0,colour:'#1f6a6e',finish:'enamel'})
+    ];
+  },
+  'loose-line'(p,object){
+    sweepStage(p,'Loose line','#2f6f8f',{from:[70,110,430],at:[0,58,0],angle:-50,elevation:42,lightPower:1.15});
+    const line=(name,path,extra)=>object('sweep',{name,path,...extra});
+    p.objects=[
+      line('Hello · one drawn line',[[6,40],[16,72],[23,98],[17,105],[13,90],[13,31],[19,54],[28,61],[34,52],[36,34],[44,31],[53,45],[56,57],[50,62],[45,50],[49,34],[59,31],[70,58],[77,96],[71,105],[66,90],[68,40],[76,31],[87,58],[94,96],[88,105],[83,90],[85,40],[92,31],[99,42],[107,58],[117,54],[119,40],[110,30],[101,37],[103,52],[116,60],[134,56]],{width:196,height:108,sweepWidth:11,depth:11,sweepRise:34,x:-2,y:16,z:0,ry:-6,colour:'#e8431c',finish:'enamel'}),
+      line('Twisted brass',[[10,20],[50,95],[90,20],[130,95],[170,20]],{width:92,height:26,sweepSection:'star',sweepTurn:1080,sweepWidth:9,depth:9,x:66,y:0,z:58,ry:14,colour:'#dba63c',finish:'polished'}),
+      line('Ribbon',[[10,30],[45,80],[85,35],[125,85],[170,40]],{width:88,height:28,sweepSection:'soft',sweepEnds:'flat',sweepWidth:2.4,depth:22,sweepRise:30,x:-70,y:0,z:58,ry:8,colour:'#f6d9c8',finish:'pearl'}),
+      line('Loop',[[20,20],[90,112],[160,20]],{width:74,height:66,sweepClosed:true,sweepWidth:10,depth:10,x:92,y:0,z:-46,ry:-24,colour:'#f4efe4',finish:'ceramic'}),
+      object('sphere',{name:'Cherry',width:20,height:20,depth:20,dimensionsXYZ:true,x:0,z:62,colour:'#f2b134',finish:'enamel'})
     ];
   },
   'quiet-objects'(p,object){

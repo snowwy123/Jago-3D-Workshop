@@ -55,6 +55,7 @@
     <div class="objectActs"><button id="duplicate" class="btn" title="Duplicate (Ctrl+D)">Duplicate</button><button id="delete" class="btn" title="Delete (Del)">Delete</button></div>
     <div id="setMenus" class="objectActs">
       <button class="btn" popovertarget="lookMenu" aria-haspopup="menu">Looks…</button>
+      <button class="btn" popovertarget="mouldMenu" aria-haspopup="menu" title="Melt, hollow, fill with a lattice, carve a pattern…">Mould…</button>
       <button class="btn" popovertarget="arrangeMenu" aria-haspopup="menu">Arrange…</button>
       <button class="btn" popovertarget="solidOpsMenu" aria-haspopup="menu">Combine…</button>
     </div>
@@ -114,6 +115,7 @@
 <div id="studyMenu" class="menu" popover aria-label="Studies"><h2>Start with a study</h2><select id="examples" aria-label="Examples" hidden><option value="">Start with a study…</option></select></div>
 <div id="arrangeMenu" class="menu fields" popover data-stay aria-label="Arrange"><h2>Arrange</h2><div id="arrangementOptions"></div><p id="arrangementHint" class="hint"></p><details id="arrangementSeedSettings"><summary>Repeat a direction</summary><label>Arrangement seed<input id="seed" value="first-set"></label></details></div>
 <div id="lookMenu" class="menu fields" popover data-stay aria-label="Looks"></div>
+<div id="mouldMenu" class="menu fields" popover data-stay aria-label="Mould"><h2>Mould</h2></div>
 <div id="solidOpsMenu" class="menu fields" popover data-stay aria-label="Combine solids"></div>
 <div id="viewMenu" class="menu fields" popover data-stay aria-label="View"><h2>View</h2>
   <div class="addGrid"><button data-view="front" title="Front (1)">Front</button><button data-view="side" title="Side (3)">Side</button><button data-view="top" title="Top (7)">Top</button><button data-view="isometric">Isometric</button></div>

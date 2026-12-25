@@ -18,16 +18,16 @@ export function noise3(x, y, z) {
   const f = (c) => m(m(hash(i, j, k + c), hash(i + 1, j, k + c), u), m(hash(i, j + 1, k + c), hash(i + 1, j + 1, k + c), u), v);
   return m(f(0), f(1), w);
 }
-// Splits long edges at their middles. Whether an edge splits depends only on its own length,
+// Splits long edges at their middles. Whether an edge splits depends only on its own length and place,
 // so neighbouring triangles always agree and a closed solid stays closed.
 export function subdivide(source, longest) {
   const g = source.index ? source.toNonIndexed() : source, p = g.attributes.position.array, uv = g.attributes.uv?.array, nor = g.attributes.normal?.array, groups = g.groups.length ? g.groups : [{ start: 0, count: p.length / 3, materialIndex: 0 }];
-  const out = [], tex = [], face = [], made = [], limit = longest * longest;
+  const out = [], tex = [], face = [], made = [], limit = typeof longest === 'function' ? 1 : longest * longest;
   const at = (i) => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2], uv ? uv[i * 2] : 0, uv ? uv[i * 2 + 1] : 0, nor ? nor[i * 3] : 0, nor ? nor[i * 3 + 1] : 0, nor ? nor[i * 3 + 2] : 1];
-  const far = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2, mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+  const plain = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2, far = limit === 1 && typeof longest === 'function' ? (a, b) => plain(a, b) / longest((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) ** 2 : plain, mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
   const split = (a, b, c, depth) => {
     const ab = far(a, b), bc = far(b, c), ca = far(c, a), top = Math.max(ab, bc, ca);
-    if (top <= limit || depth > 26) { for (const v of [a, b, c]) { out.push(v[0], v[1], v[2]); tex.push(v[3], v[4]); const l = Math.hypot(v[5], v[6], v[7]) || 1; face.push(v[5] / l, v[6] / l, v[7] / l); } return; }
+    if (top <= limit || depth > 44) { for (const v of [a, b, c]) { out.push(v[0], v[1], v[2]); tex.push(v[3], v[4]); const l = Math.hypot(v[5], v[6], v[7]) || 1; face.push(v[5] / l, v[6] / l, v[7] / l); } return; }
     if (top === ab) { const m = mid(a, b); split(a, m, c, depth + 1); split(m, b, c, depth + 1); }
     else if (top === bc) { const m = mid(b, c); split(a, b, m, depth + 1); split(a, m, c, depth + 1); }
     else { const m = mid(c, a); split(a, b, m, depth + 1); split(m, b, c, depth + 1); }
@@ -80,8 +80,8 @@ export function reshape(source, o) {
 // Puffs a flat outline up like a foil balloon. The height is the shape a stretched skin takes under
 // even pressure, found on a small grid, so it is fullest where the outline is widest.
 export function balloon(shapes, o) {
-  const rings = [];
-  for (const shape of shapes) { const { shape: outer, holes } = shape.extractPoints(14); rings.push(outer, ...holes); }
+  const rings = [], bits = shapes.length > 3 ? 6 : 14;
+  for (const shape of shapes) { const { shape: outer, holes } = shape.extractPoints(bits); rings.push(outer, ...holes); }
   const box = new T.Box2(); for (const ring of rings) for (const q of ring) box.expandByPoint(q);
   const size = box.getSize(new T.Vector2()), span = Math.max(size.x, size.y, 0.01);
   const cell = Math.sqrt((size.x * size.y) / 26000) || 1, cols = Math.ceil(size.x / cell) + 3, rows = Math.ceil(size.y / cell) + 3, inside = new Uint8Array(cols * rows), u = new Float32Array(cols * rows);
@@ -91,11 +91,23 @@ export function balloon(shapes, o) {
     cuts.sort((a, b) => a[0] - b[0]);
     for (let c = 0, turn = 0; c < cuts.length - 1; c++) { turn += cuts[c][1]; if (turn) for (let i = Math.max(0, Math.ceil((cuts[c][0] - box.min.x) / cell + 1)); i < cols && box.min.x + (i - 1) * cell <= cuts[c + 1][0]; i++) inside[j * cols + i] = 1; }
   }
-  for (let pass = 0; pass < 260; pass++) for (let odd = 0; odd < 2; odd++) for (let j = 1; j < rows - 1; j++) for (let i = 1 + ((j + odd) & 1); i < cols - 1; i += 2) { const k = j * cols + i; if (inside[k]) u[k] += 1.93 * ((u[k - 1] + u[k + 1] + u[k - cols] + u[k + cols] + 1) / 4 - u[k]); }
+  // The grid is a staircase at the rim, so the cells beside it know how far off the true outline is.
+  // Close to the outline the height is read further in and brought down evenly, and the triangles
+  // there are finer and crowd towards the edge, so the seam runs clean.
+  const lines = []; for (const ring of rings) for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], x = b.x - a.x, y = b.y - a.y, l = x * x + y * y; if (l > 1e-12) lines.push(a.x, a.y, x, y, l); }
+  const band = cell * 3.2, rimAt = (x, y) => { let best = Infinity, bx = 0, by = 0; for (let i = 0; i < lines.length; i += 5) { const s = Math.max(0, Math.min(1, ((x - lines[i]) * lines[i + 2] + (y - lines[i + 1]) * lines[i + 3]) / lines[i + 4])), dx = x - lines[i] - lines[i + 2] * s, dy = y - lines[i + 1] - lines[i + 3] * s, d = dx * dx + dy * dy; if (d < best) { best = d; bx = dx; by = dy; } } const d = Math.sqrt(best); return { d, x: d > 1e-6 ? bx / d : 0, y: d > 1e-6 ? by / d : 0 }; };
+  const pull = new Float32Array(cols * rows).fill(4), off = new Map(), away = (k) => { let d = off.get(k); if (d === undefined) off.set(k, d = Math.max(cell * 0.02, rimAt(box.min.x + ((k % cols) - 1) * cell, box.min.y + (Math.floor(k / cols) - 1) * cell).d)); return d; };
+  for (let k = cols; k < inside.length - cols; k++) if (inside[k]) for (const m of [k - 1, k + 1, k - cols, k + cols]) if (!inside[m]) pull[k] += Math.min(6, away(m) / away(k));
+  for (let pass = 0; pass < 260; pass++) for (let odd = 0; odd < 2; odd++) for (let j = 1; j < rows - 1; j++) for (let i = 1 + ((j + odd) & 1); i < cols - 1; i += 2) { const k = j * cols + i; if (inside[k]) u[k] += 1.93 * ((u[k - 1] + u[k + 1] + u[k - cols] + u[k + cols] + 1) / pull[k] - u[k]); }
   let top = 0; for (const v of u) top = Math.max(top, v);
   top = top || 1;
   const read = (x, y) => { const a = Math.min(cols - 2, Math.max(0, (x - box.min.x) / cell + 1)), b = Math.min(rows - 2, Math.max(0, (y - box.min.y) / cell + 1)), i = Math.floor(a), j = Math.floor(b), s = a - i, t = b - j, k = j * cols + i; return ((u[k] * (1 - s) + u[k + 1] * s) * (1 - t) + (u[k + cols] * (1 - s) + u[k + cols + 1] * s) * t) / top; };
-  let g = subdivide(new T.ShapeGeometry(shapes, 14), Math.max(cell * 4.6, 1e-3)), p = g.attributes.position; const key = (i) => p.getX(i).toFixed(4) + ',' + p.getY(i).toFixed(4), sides = new Map(), rim = new Set();
+  const rise = (x, y, r = rimAt(x, y)) => { const here = read(x, y); if (r.d >= band) return here; const w = r.d / band, further = read(x + r.x * (band - r.d), y + r.y * (band - r.d)) * w; return here * w + Math.max(further, here * 0.5) * (1 - w); };
+  const round = rings.reduce((n, ring) => n + ring.reduce((m, a, i) => m + a.distanceTo(ring[(i + 1) % ring.length]), 0), 0), coarse = Math.max(cell * 4.6, 1e-3); let finest = Math.max(cell * 2, round / 700, 1e-3);
+  const flat = new T.ShapeGeometry(shapes, bits), mesh = () => subdivide(flat, (x, y) => Math.min(coarse, finest + rimAt(x, y).d * 0.7));
+  let g = mesh(); while (g.attributes.position.count > 30000 && finest < coarse) { g.dispose(); finest *= 1.6; g = mesh(); }
+  flat.dispose();
+  let p = g.attributes.position; const key = (i) => p.getX(i).toFixed(4) + ',' + p.getY(i).toFixed(4), sides = new Map(), rim = new Set();
   for (let i = 0; i < p.count; i += 3) for (let n = 0; n < 3; n++) { const e = [key(i + n), key(i + ((n + 1) % 3))].sort().join('|'); sides.set(e, (sides.get(e) || 0) + 1); }
   for (const [e, n] of sides) if (n === 1) for (const v of e.split('|')) rim.add(v);
   // An inside edge joining two rim points would lie flat and glue the front to the back, so it gets a raised middle.
@@ -104,8 +116,22 @@ export function balloon(shapes, o) {
       const from = m.findIndex(Boolean), turn = from < 0 ? ring : (() => { const at = ring.indexOf(m[from]); return [...ring.slice(at), ...ring.slice(0, at)]; })();
       for (let n = 1; n < turn.length - 1; n++) more.push(...turn[0], ...turn[n], ...turn[n + 1]); }
     if (split) { g.dispose(); g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(more, 3)); p = g.attributes.position; } }
+  // Rows of points that run along the outline, crowding towards it where the skin is steepest.
+  for (const row of [0.22, 0.05, 0.52]) {
+    if (p.count > 80000) break;
+    const c = row * band, spot = new Map(), at = (i) => { const k = key(i); let s = spot.get(k); if (!s) { s = { x: p.getX(i), y: p.getY(i), k, d: rim.has(k) ? 0 : 1 }; if (s.d) { const r = rimAt(s.x, s.y); s.d = r.d; if (r.d > 1e-6 && Math.abs(r.d - c) < c * 0.3) { s.x += r.x * (c - r.d); s.y += r.y * (c - r.d); s.d = c; } } spot.set(k, s); } return s; };
+    const cross = (a, b) => { if (a.k > b.k) [a, b] = [b, a]; let lo = 0, hi = 1; for (let n = 0; n < 14; n++) { const m = (lo + hi) / 2, d = rimAt(a.x + (b.x - a.x) * m, a.y + (b.y - a.y) * m).d; if (d < c === a.d < c) lo = m; else hi = m; } return { x: a.x + (b.x - a.x) * lo, y: a.y + (b.y - a.y) * lo }; };
+    const more = [], put = (...v) => { for (const q of v) more.push(q.x, q.y, 0); };
+    for (let i = 0; i < p.count; i += 3) {
+      const v = [at(i), at(i + 1), at(i + 2)], s = v.map((q) => (q.d === c ? 0 : q.d < c ? -1 : 1)), lone = [0, 1, 2].find((n) => s[n] && s[(n + 1) % 3] !== s[n] && s[(n + 2) % 3] !== s[n]);
+      if (!s.includes(1) || !s.includes(-1)) { put(...v); continue; }
+      const a = v[lone], b = v[(lone + 1) % 3], e = v[(lone + 2) % 3], ab = s[(lone + 1) % 3] ? cross(a, b) : b, ea = s[(lone + 2) % 3] ? cross(e, a) : e;
+      put(a, ab, ea); if (ab !== b) put(ab, b, ea); if (ea !== e) put(ea, b, e);
+    }
+    const next = new T.BufferGeometry(); next.setAttribute('position', new T.Float32BufferAttribute(more, 3)); g.dispose(); g = next; p = g.attributes.position;
+  }
   const pos = [], uv = [], normal = [], half = o.depth / 2, step = cell * 1.2;
-  const skin = new Map(), at = (i) => { const k = key(i); let s = skin.get(k); if (s) return s; const x = p.getX(i), y = p.getY(i), edge = rim.has(k), h = Math.sqrt(edge ? 0 : Math.max(0.004, read(x, y))), dx = (read(x + step, y) - read(x - step, y)) / (step * 2), dy = (read(x, y + step) - read(x, y - step)) / (step * 2); let a = -half * dx, b = -half * dy, c = 2 * h; const l = Math.hypot(a, b, c) || 1; s = [x, y, half * h, a / l, b / l, c / l]; skin.set(k, s); return s; };
+  const skin = new Map(), at = (i) => { const k = key(i); let s = skin.get(k); if (s) return s; const x = p.getX(i), y = p.getY(i), edge = rim.has(k), r = edge ? null : rimAt(x, y), level = edge ? 0 : Math.max(1e-4, rise(x, y, r)), h = Math.sqrt(level), near = !edge && r.d < band * 0.5, reach = edge ? step : Math.min(step, r.d * 0.9), look = edge ? read : rise, dx = near ? (r.x * level) / r.d : (look(x + reach, y) - look(x - reach, y)) / (reach * 2), dy = near ? (r.y * level) / r.d : (look(x, y + reach) - look(x, y - reach)) / (reach * 2); let a = -half * dx, b = -half * dy, c = 2 * h; const l = Math.hypot(a, b, c) || 1; s = [x, y, half * h, a / l, b / l, c / l]; skin.set(k, s); return s; };
   for (const front of [1, -1]) for (let i = 0; i < p.count; i += 3) for (const j of front > 0 ? [0, 1, 2] : [0, 2, 1]) { const s = at(i + j); pos.push(s[0], s[1], front * s[2]); normal.push(s[3], s[4], front * s[5]); uv.push((s[0] - box.min.x) / span, (s[1] - box.min.y) / span); }
   const out = new T.BufferGeometry();
   out.setAttribute('position', new T.Float32BufferAttribute(pos, 3));

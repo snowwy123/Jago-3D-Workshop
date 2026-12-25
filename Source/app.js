@@ -2,7 +2,7 @@ import {studies,study} from './workshop-studies.js';
 import {installSpecialist} from './specialist-tools.js';
 import {installRehearsal} from './projector-rehearsal.js';
 import {installConstruction} from './construction-starters.js';
-import {installMaking} from './making-ui.js';
+import {installMaking,grid as pictureGrid} from './making-ui.js';
 import {forms} from './forms.js';
 import pictures from './pictures.json';
 import {finishes,suggested} from './finishes.js';
@@ -217,7 +217,7 @@ function moveCompanions(o){const previous=history.at(-1),before=previous?.object
 function placeOnSurface(){commit(()=>{for(const o of project.objects)if(selectedSet().has(o.id)&&!o.locked)o.y+=project.surfaceHeight-bounds(o.id).min.y;});}
 // A new piece lands on clear floor near the middle, nearest first, instead of inside what is already there.
 function clearSpot(o){
-  const taken=project.objects.filter(q=>q.visible!==false&&(q.y||0)<30).map(q=>[q.x||0,q.z||0,(q.width||20)/2,(['box','sphere','cylinder','cone','torus','form','lathe','capsule','wedge','tube'].includes(q.type)?Math.min(q.depth||q.width||20,q.width||20):q.depth||4)/2]);
+  const taken=project.objects.filter(q=>q.visible!==false&&(q.y||0)<30).map(q=>[q.x||0,q.z||0,(q.width||20)/2,(['box','sphere','cylinder','cone','torus','form','lathe','capsule','wedge','tube','sweep'].includes(q.type)?Math.min(q.depth||q.width||20,q.width||20):q.depth||4)/2]);
   const w=(o.width||20)/2,d=Math.min(o.depth||20,o.width||20)/2;
   const spots=[];
   for(let z=-40;z<=100;z+=14)for(let x=-210;x<=210;x+=14)spots.push([x,z,Math.abs(x)+Math.abs(z-20)*1.4+(z>40?(z-40)*2:0)]);
@@ -238,7 +238,7 @@ rehearsalUI=installRehearsal({scene,textures,refreshProjection:()=>projectionUI.
 syncQuad=projectionUI.sync;
 authorUI=installAuthoringUI({getProject:()=>project,current,commit,render,sync,groups,getSelected:selectedSet,select:selectObject,frameSet,object,addObject,placeOnSurface,preview,bounds});
 animationUI=installAnimation({getProject:()=>project,current,commit,pause,content,groups,render,cloneCamera,cleanRender,T,renderer,download,filename,setBusy:v=>recording=v,isBusy:()=>recording,mark,createOutputRenderer,disposeOutputRenderer,setTime:t=>{time=t;workbench?.setTime(t)}});
-solidsUI=installSolids({getProject:()=>project,getSelected:selectedSet,current,commit,groups,object,addObject,select:selectObject,status,pause});
+solidsUI=installSolids({getProject:()=>project,getSelected:selectedSet,current,commit,groups,object,addObject,select:selectObject,status,pause,grid:pictureGrid});
 workbench=installWorkbench({getProject:()=>project,current,commit,getSelected:selectedSet,select:selectObject,draw:drawingUI,cameraState,getCamera:()=>camera,makeCamera,resize,download,filename,decodeAssets,setSelection});
 handlingUI=installSelectionTools({canvas,getCamera:()=>camera,getOrbit:()=>orbit,getTransform:()=>transform,getProject:()=>project,getSelected:selectedSet,setSelection,groups,render,sync,pause,frameSelection,isBusy:()=>recording});
 creationsUI=installCreations({getProject:()=>project,getSelected:selectedSet,commit,setSelection,pause,selectionBounds,thumbnail:creationThumbnail,decodeAssets,pruneTextures,download,status});
@@ -249,7 +249,7 @@ stagingUI=installSurfaceStaging({current,getProject:()=>project,commit,decodeAss
 clothRecipesUI=installClothRecipes({current,commit});
 clothFinishesUI=installClothFinishes({current,commit});
 clothPlay=installClothPlayground({current,getProject:()=>project,commit,render,status,pause,getTime:()=>time/project.duration,canvas,groups,scene,getCamera:()=>camera,getOrbit:()=>orbit,getTransform:()=>transform,setBusy:v=>recording=v,cancelPose:()=>{sheetsUI.cancel();pinsUI.cancel();},restore:()=>{attach();sync();}});
-makingUI=installMaking({current,clearSpot,keepInView,getProject:()=>project,object,commit,setSelection,frameSelection,field,selectField,status});
+makingUI=installMaking({current,clearSpot,keepInView,getProject:()=>project,object,commit,setSelection,frameSelection,field,selectField,status,openDrawing});
 const constructionUI=installConstruction({current,clearSpot,keepInView,getProject:()=>project,object,commit,setSelection,frameSelection,selectObject});
 const creaseUI = installCreases({current, commit, download, filename});
 function placeSelection(mode,target) {
@@ -371,7 +371,7 @@ specialistUI=installSpecialist({
 });
 const initialCamera=project.camera;
 rebuild();makeCamera(initialCamera);resize();if(!initialCamera)frameSet();sync();
-window.JagoWorkshop={live,forms,finishes,suggested,outlines,pictures,picture:(w,h)=>pngData(w,h,true,'image/webp'),get clothPlayground(){return {active:clothPlay.active,diagnostics:clothPlay.diagnostics};},get waterStage(){return waterStageUI;},get isDirty(){return dirty;},get project(){return clone(project);},get selected(){return selected;},get selection(){return [...selectedSet()];},get creations(){return creationsUI;},get isolation(){return handlingUI.isolated;},get solids(){return solidsUI;},get printing(){return printingUI;},get drawing(){return drawingUI;},load,receiveSurface:sheetsUI.receiveSurface,loadExampleFixture:key=>load(key==='pleated-display'?pleatedDisplay({fresh,object}):key.startsWith('cloth-')?clothExample(key.slice(6),{fresh,object}):example(key)),validate,meshReport:()=>meshReport(content),printCheck,homography,render,ready:true,get diagnostics(){return {objects:groups.size,meshesBuilt,textures:textures.size,geometries:renderer.info.memory.geometries,triangles:renderer.info.render.triangles};}};
+window.JagoWorkshop={live,forms,finishes,suggested,outlines,pictures,picture:(w,h)=>pngData(w,h,true,'image/webp'),get clothPlayground(){return {active:clothPlay.active,diagnostics:clothPlay.diagnostics};},get waterStage(){return waterStageUI;},get isDirty(){return dirty;},get project(){return clone(project);},get selected(){return selected;},get selection(){return [...selectedSet()];},choose:ids=>setSelection(ids,ids[0]||null),get creations(){return creationsUI;},get isolation(){return handlingUI.isolated;},get solids(){return solidsUI;},get printing(){return printingUI;},get drawing(){return drawingUI;},load,receiveSurface:sheetsUI.receiveSurface,loadExampleFixture:key=>load(key==='pleated-display'?pleatedDisplay({fresh,object}):key.startsWith('cloth-')?clothExample(key.slice(6),{fresh,object}):example(key)),validate,meshReport:()=>meshReport(content),printCheck,homography,render,ready:true,get diagnostics(){return {objects:groups.size,meshesBuilt,textures:textures.size,geometries:renderer.info.memory.geometries,triangles:renderer.info.render.triangles};}};
 
 workspaceUI = setupWorkspace(scope => {
   const ids = scope === 'visible' ? project.objects.filter(o => o.visible).map(o => o.id) : [...selectedSet()];

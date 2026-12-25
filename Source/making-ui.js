@@ -6,11 +6,12 @@ import { outlines } from './outlines.js';
 import { finishes, suggested } from './finishes.js';
 import { reshapes, bends, reshaped } from './reshape.js';
 import { shapeStarters } from './construction-starters.js';
+import { sections, ends } from './sweep.js';
 import { typefaces } from './geometry.js';
 import { readTypeface } from './typeface.js';
 
 const $ = (id) => document.getElementById(id);
-function grid(label, choices, kind, chosen, pick) {
+export function grid(label, choices, kind, chosen, pick) {
   const host = document.createElement('div');
   host.className = 'pictureGrid';
   host.setAttribute('role', 'group');
@@ -28,7 +29,7 @@ function grid(label, choices, kind, chosen, pick) {
 }
 const press = (b) => { for (const o of b.parentElement.children) o.setAttribute('aria-pressed', String(o === b)); };
 
-export function installMaking({ current, getProject, object, commit, setSelection, frameSelection, clearSpot, keepInView, field, selectField, status }) {
+export function installMaking({ current, getProject, object, commit, setSelection, frameSelection, clearSpot, keepInView, field, selectField, status, openDrawing }) {
   /* The Solids menu: everything you can start from, as pictures. */
   const picker = $('primitivePicker'), basic = $('solidMenu').querySelector('.addGrid'), add = $('addPrimitive');
   picker.closest('label').hidden = add.hidden = true;
@@ -39,9 +40,10 @@ export function installMaking({ current, getProject, object, commit, setSelectio
     if (commit(() => getProject().objects.push(next))) { setSelection([next.id], next.id); keepInView(); }
   };
   basic.hidden = true;
-  const choices = [...shapeStarters, ['lathe', 'Turned form'], ...Object.entries(forms).map(([k, f]) => ['form-' + k, f[0]])];
+  const choices = [...shapeStarters, ['lathe', 'Turned form'], ['sweep', 'Drawn line'], ...Object.entries(forms).map(([k, f]) => ['form-' + k, f[0]])];
   basic.after(grid('Solids', choices, 'solid', null, (value) => {
     if (value === 'lathe') basic.querySelector('[data-add=lathe]').click();
+    else if (value === 'sweep') openDrawing('path');
     else if (value.startsWith('form-')) place(value.slice(5));
     else { picker.value = value; add.click(); }
     $('solidMenu').hidePopover?.();
@@ -95,6 +97,11 @@ export function installMaking({ current, getProject, object, commit, setSelectio
       rows[0].querySelector('select').onchange = (e) => commit(() => { const c = current(), next = forms[e.target.value]; if (c.name === forms[c.form][0]) c.name = next[0]; c.form = e.target.value; c.formAmount = next[7]; });
       if (f[4]) rows.push(field(f[4], 'formAmount', 'number', f[5], f[6], 1));
       head.after(...rows);
+    }
+    if (o.type === 'sweep') {
+      const redraw = document.createElement('button');
+      redraw.type = 'button'; redraw.id = 'editPath'; redraw.textContent = 'Edit drawn line…'; redraw.onclick = () => openDrawing('edit-path');
+      head.after(redraw, selectField('Outline', 'sweepSection', sections), field('Thickness · mm', 'sweepWidth', 'number', 0.4, 120, 0.5), selectField('Ends', 'sweepEnds', ends), pair(field('Climb · mm', 'sweepRise', 'number', -300, 300, 1), field('Turn · °', 'sweepTurn', 'number', -1440, 1440, 5)), field('Round the corners · %', 'sweepRound', 'number', 0, 100, 1), check('Join the ends', 'sweepClosed'));
     }
     if (o.type !== 'sheet') {
       const box = document.createElement('details');

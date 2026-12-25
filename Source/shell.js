@@ -164,7 +164,7 @@ function reveal(e) {
   else if (e.closest('#inspector')) open.object(e.closest('[data-part]:not(body)')?.dataset.part || 'shape');
   requestAnimationFrame(() => JagoLook.flash(e));
 }
-const PLACES = [['#appMenu', 'Menu'], ['#rail', 'Add'], ['#solidMenu', 'Solids'], ['#sheetMenu', 'Sheet'], ['#lookMenu', 'Looks'], ['#arrangeMenu', 'Arrange'], ['#solidOpsMenu', 'Combine'], ['#viewMenu', 'View'], ['#toolPill,#pickPill,#viewPill,#timeStrip', 'Canvas'], ['#make', 'Objects'], ['#objectPanel,#objectTools', 'Object'], ['#lightDesk', 'Light'], ['#cameraDesk', 'Camera'], ['#outputDialog', 'Export']];
+const PLACES = [['#appMenu', 'Menu'], ['#rail', 'Add'], ['#solidMenu', 'Solids'], ['#sheetMenu', 'Sheet'], ['#lookMenu', 'Looks'], ['#arrangeMenu', 'Arrange'], ['#mouldMenu', 'Mould'], ['#solidOpsMenu', 'Combine'], ['#viewMenu', 'View'], ['#toolPill,#pickPill,#viewPill,#timeStrip', 'Canvas'], ['#make', 'Objects'], ['#objectPanel,#objectTools', 'Object'], ['#lightDesk', 'Light'], ['#cameraDesk', 'Camera'], ['#outputDialog', 'Export']];
 const find = JagoLook.finder((add) => {
   for (const o of JagoWorkshop.project.objects) add(o.name, 'Object in this set', () => $('objects').querySelector(`[data-object-id="${CSS.escape(o.id)}"] button`)?.click());
   for (const o of $('examples').options) if (o.value) add(o.textContent, 'Study', () => JagoLook.choose($('examples'), o.value));
@@ -191,7 +191,7 @@ function refresh() {
   $('pickPill').hidden = !JagoWorkshop.selection.length && !JagoWorkshop.isolation;
   body.classList.toggle('nothing', !$('objectPanel').querySelector(':scope>div'));
 }
-for (const id of ['solidMenu', 'sheetMenu', 'arrangeMenu', 'lookMenu', 'solidOpsMenu']) tidy($(id));
+for (const id of ['solidMenu', 'sheetMenu', 'arrangeMenu', 'lookMenu', 'mouldMenu', 'solidOpsMenu']) tidy($(id));
 JagoLook.menus();
 refresh();
 return { refresh, part, ready: true };

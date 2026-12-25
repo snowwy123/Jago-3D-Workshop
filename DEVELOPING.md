@@ -21,6 +21,13 @@ Browser checks need Playwright and Edge: set `PLAYWRIGHT_PATH`, then run `node T
 - Pictures in the grids and the Studies menu come from `pictures.json`. After changing a form, outline, finish or study: `node build.mjs`, `node Source/make-pictures.cjs`, `node build.mjs`.
 - A new object goes to the nearest clear floor (`clearSpot`) and the view steps back only if needed (`keepInView`).
 
+## Moulding, drawn lines and the wall check (0.22)
+
+- `mould.js` turns one or more solids into a distance field, reworks it and meshes it again in the print worker. Add a tool to `mouldTools` and handle its key in `mouldSolid`; the menu, the settings and the picture follow. The result is an ordinary `solid` whose `solidRecipe.mould` keeps the settings, with the originals hidden behind it.
+- `sweep.js` is the `sweep` object: a drawn `path` with an outline carried along it. Every outline and end must stay a closed solid; `Tests/sweep.test.mjs` checks them all.
+- `wall-check.js` measures the wall behind each triangle of the prepared solid and marks overhangs.
+- `node Source/make-pictures.cjs mould` (or `solid`, `finish`, `outline`, `study`) redoes only those pictures.
+
 ## Send
 
 `Source/suite-bridge.js` and `Source/JagoSendHost.cs` are copies. Edit them in `Jago-Suite/Suite/shared` and run `node sync-bridge.cjs` there. `Source/suite-send.js` holds what the Workshop itself sends and receives. Check with `node Jago-Suite/Suite/Tests/send-routes.cjs workshop`.

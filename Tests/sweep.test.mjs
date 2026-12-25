@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import Module from 'manifold-3d';import {sweepGeometry,sections,ends,normaliseSweep} from '../Source/sweep.js';
+const mod=await Module();mod.setup();
+const solid=o=>{const g=sweepGeometry(normaliseSweep({width:100,height:60,depth:8,...o})),v=Float32Array.from(g.attributes.position.array),m=new mod.Mesh({numProp:3,vertProperties:v,triVerts:Uint32Array.from({length:v.length/3},(_,i)=>i)});m.merge();const s=mod.Manifold.ofMesh(m);assert.equal(s.status(),'NoError');const r={volume:s.volume(),box:s.boundingBox()};s.delete();return r;};
+for(const [k]of sections)for(const [e]of ends)for(const sweepClosed of [false,true])test([k,e,sweepClosed].join(' '),()=>{const r=solid({sweepSection:k,sweepEnds:e,sweepClosed,sweepRound:k==='square'?0:100});assert.ok(r.volume>200,String(r.volume));});
+test('a straight round bar has the right size',()=>{const r=solid({path:[[0,0],[100,0]],sweepEnds:'flat',width:108,height:8});assert.ok(Math.abs(r.volume/(Math.PI*16*100)-1)<.02,String(r.volume));assert.ok(Math.abs(r.box.max[0]-r.box.min[0]-100)<.01);});
