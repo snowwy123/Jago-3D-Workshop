@@ -2,6 +2,7 @@
 // Combining and moulding solids. Sources stay in the set, hidden behind the result, and every setting can be changed later.
 import * as T from 'three';
 import workerSource from './print-worker-source.js';
+import { normalisePegs, pegShapes, pegAxes, pegLimits } from './pegs.js';
 import { mouldTools, mouldWays, mouldDetail, normaliseMould } from './mould.js';
 
 const OPERATIONS = [['union', 'Join shapes'], ['difference', 'Subtract cutters from first'], ['intersection', 'Keep shared overlap']];
@@ -84,6 +85,70 @@ export function installSolids({ getProject, getSelected, current, commit, groups
     return made;
   }
   $('combineSolids').onclick = () => run();
+
+  // Pegs on one piece, holes in the other. Each half is its own object, and either one's settings change both.
+  const half = (p, recipe, role) => p.objects.find((o) => o.solidRecipe?.operation === 'pegs' && o.solidRecipe.role === role && o.solidRecipe.sources.join() === recipe.sources.join());
+  async function peg(existing = null, wanted = null) {
+    if (worker) return;
+    pause();
+    const owner = getProject(), was = existing?.solidRecipe, ids = was?.sources || owner.objects.filter((o) => getSelected().has(o.id)).map((o) => o.id), sources = ids.map((id) => owner.objects.find((o) => o.id === id)), signature = JSON.stringify(owner.objects), pegs = normalisePegs(wanted || was?.pegs);
+    try {
+      if (sources.some((o) => !o)) throw Error('A source object has been deleted. Undo, or make this again.');
+      if (sources.length !== 2 || sources.some((o) => ['image', 'sheet'].includes(o.type) || (o.locked && !was))) throw Error('Choose two unlocked solids that touch. Shift+click adds the second.');
+      const parts = sources.map(meshesFor), data = parts.flat();
+      if (data.reduce((n, m) => n + m.triangles.length / 3, 0) > 150000) throw Error('These shapes are too detailed. Use a plainer source.');
+      url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+      worker = new Worker(url);
+      $('cancelCombine').hidden = false; $('combineSolids').disabled = $('pegSolids').disabled = true; document.body.classList.add('moulding');
+      status('Fitting pegs…');
+      const result = await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => { worker?.terminate(); reject(Error('That took more than 45 seconds, so it was stopped.')); }, 45000);
+        rejectPending = (e) => { clearTimeout(timeout); reject(e); };
+        worker.onmessage = (e) => { clearTimeout(timeout); rejectPending = null; e.data.ok ? resolve(e.data) : reject(Error(e.data.error)); };
+        worker.onerror = (e) => { clearTimeout(timeout); rejectPending = null; reject(Error(e.message)); };
+        worker.postMessage({ meshes: data, join: true, counts: parts.map((p) => p.length), pegs });
+      });
+      if (owner !== getProject() || JSON.stringify(owner.objects) !== signature) throw Error('The scene changed, so the pegs were left out.');
+      const made = [];
+      commit(() => {
+        const p = getProject();
+        result.pieces.forEach((piece, role) => {
+          const v = Array.from(piece.vertices), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+          for (let i = 0; i < v.length; i++) { lo[i % 3] = Math.min(lo[i % 3], v[i]); hi[i % 3] = Math.max(hi[i % 3], v[i]); }
+          const origin = [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2];
+          for (let i = 0; i < v.length; i++) v[i] = Math.round((v[i] - origin[i % 3]) * 10000) / 10000;
+          const from = sources[role], old = was && half(p, was, role), recipe = { sources: ids, operation: 'pegs', pegs, role, origin, along: result.axis, up: result.up, apart: !!old?.solidRecipe.apart };
+          const shape = { vertices: v, triangles: Array.from(piece.triangles), width: hi[0] - lo[0], height: hi[1] - lo[1], depth: hi[2] - lo[2], solidRecipe: recipe, visible: true };
+          if (old) { const o0 = old.solidRecipe.origin; Object.assign(old, shape, { x: old.x + origin[0] - o0[0], y: old.y + origin[1] - o0[1], z: old.z + origin[2] - o0[2] }); made.push(old.id); }
+          else { const o = object('solid', { name: from.name + ((role === 1) !== pegs.swap ? ' · holes' : ' · pegs'), colour: from.colour, edge: from.edge, finish: from.finish, ...shape, x: origin[0], y: origin[1], z: origin[2] }); addObject(o); made.push(o.id); }
+        });
+        for (const id of ids) p.objects.find((o) => o.id === id).visible = false;
+      });
+      if (!was) select(made[0]);
+      status(result.count + (result.count === 1 ? ' peg' : ' pegs') + ' fitted' + (result.count < pegs.count ? '; there was no room for more' : '') + '. Slide them apart in Shape to look.');
+      return true;
+    } catch (e) { status(e.message); return false; } finally { cancel(); $('pegSolids').disabled = false; }
+  }
+  const pegBox = document.createElement('div');
+  pegBox.innerHTML = '<h3>Print in two, push together</h3><p class="hint">Select two solids that touch. One gets pegs and the other gets matching holes, with a gap so they fit off the printer.</p><button type="button" id="pegSolids">Peg two pieces together</button>';
+  section.append(pegBox);
+  $('pegSolids').onclick = () => { $('solidOpsMenu').hidePopover?.(); peg(); };
+  function pegPanel(o) {
+    const r = o.solidRecipe, m = r.pegs, s = document.createElement('section'), h = document.createElement('h3'), change = (key, value) => peg(current(), { ...current().solidRecipe.pegs, [key]: value });
+    s.id = 'pegPanel'; h.textContent = 'Pegs and holes'; s.append(h);
+    const choice = (label, key, options) => { const l = document.createElement('label'), pick = document.createElement('select'); pick.id = 'peg-' + key; pick.append(...options.map(([v, n]) => new Option(n, v))); pick.value = m[key]; pick.onchange = () => change(key, pick.value); l.append(label, pick); return l; };
+    const box = (label, key) => { const l = document.createElement('label'), i = document.createElement('input'), [min, max, step] = pegLimits[key]; Object.assign(i, { type: 'number', min, max, step, value: m[key], id: 'peg-' + key }); i.onchange = () => change(key, +i.value); l.append(label, i); return l; };
+    const row = document.createElement('div'); row.className = 'pair';
+    row.append(button('pegApart', r.apart ? 'Push together' : 'Slide apart', () => commit(() => {
+      const p = getProject(), way = r.apart ? -1 : 1, other = half(p, r, 1);
+      other[r.along] += way * r.up * (m.depth + 15);
+      for (const role of [0, 1]) { const x = half(p, r, role); if (x) x.solidRecipe.apart = !r.apart; }
+    })), button('pegSwap', 'Swap pegs and holes', () => change('swap', !m.swap)));
+    const row2 = document.createElement('div'); row2.className = 'pair';
+    row2.append(button('editSolidSources', 'Edit originals', () => editSources(o)), button('rebuildSolid', 'Update', () => peg(current())));
+    s.append(box('Pegs', 'count'), box('Across · mm', 'width'), box('Length · mm', 'depth'), box('Gap all round · mm', 'gap'), choice('Shape', 'shape', pegShapes), choice('They push together', 'axis', pegAxes), row, row2);
+    return s;
+  }
   $('cancelCombine').onclick = cancel;
 
   /* The Mould menu: every tool as a picture. */
@@ -102,7 +167,7 @@ export function installSolids({ getProject, getSelected, current, commit, groups
   const button = (id, text, act) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.textContent = text; b.onclick = act; return b; };
   function editSources(o) {
     const ids = o.solidRecipe.sources;
-    commit(() => { const p = getProject(); p.objects.find((v) => v.id === o.id).visible = false; for (const id of ids) { const part = p.objects.find((v) => v.id === id); if (part) part.visible = true; } });
+    commit(() => { const p = getProject(); p.objects.find((v) => v.id === o.id).visible = false; if (o.solidRecipe.operation === 'pegs') for (const role of [0, 1]) { const x = half(p, o.solidRecipe, role); if (x) x.visible = false; } for (const id of ids) { const part = p.objects.find((v) => v.id === id); if (part) part.visible = true; } });
     select(ids[0]);
   }
   function mouldPanel(o) {
@@ -127,6 +192,7 @@ export function installSolids({ getProject, getSelected, current, commit, groups
     const o = current();
     if (!o?.solidRecipe) return;
     const body = $('objectPanel').querySelector(':scope > div');
+    if (o.solidRecipe.operation === 'pegs') { body.prepend(pegPanel(o)); return; }
     if (o.solidRecipe.operation === 'mould') { body.prepend(mouldPanel(o)); return; }
     const s = document.createElement('section'), text = document.createElement('p');
     text.className = 'hint';

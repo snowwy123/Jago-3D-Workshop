@@ -123,6 +123,7 @@ export function paperKit(type,width,height,depth,artwork=null) {
   return {svg,width:w,height:h,depth:d,type};
 }
 
+export {contours as sectionLoops};
 function contours(triangles,level){
   const segments=[];
   for (const points of triangles) {

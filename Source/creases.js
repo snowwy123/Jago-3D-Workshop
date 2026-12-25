@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {svgToDXF} from './flat-cuts.js';
 const panelCounts = [2, 3, 4, 6, 8, 12];
 
 export function creaseSettings(value) {
@@ -49,7 +50,7 @@ export function installCreases({current, commit, download, filename}) {
     toggle.checked = !!sheet.crease;
     panels.value = settings.panels;
     angle.value = settings.angle;
-    panels.disabled = angle.disabled = exportButton.disabled = !sheet.crease;
+    panels.disabled = angle.disabled = exportButton.disabled = document.getElementById('creaseDXF').disabled = !sheet.crease;
   }
   toggle.onchange = () => commit(() => {
     const sheet = current().sheet;
@@ -65,6 +66,13 @@ export function installCreases({current, commit, download, filename}) {
     if (!object?.sheet?.crease) return;
     const svg = creaseSVG(object.width, object.height, object.sheet.crease);
     download(new Blob([svg], {type: 'image/svg+xml'}), filename() + '-cut-and-score.svg');
+  };
+  const dxfButton = document.createElement('button');
+  dxfButton.type = 'button'; dxfButton.id = 'creaseDXF'; dxfButton.textContent = 'Save DXF for a cutter';
+  exportButton.after(dxfButton);
+  dxfButton.onclick = () => {
+    const object = current();
+    if (object?.sheet?.crease) download(new Blob([svgToDXF(creaseSVG(object.width, object.height, object.sheet.crease))], {type: 'image/vnd.dxf'}), filename() + '-cut-and-score.dxf');
   };
   return {sync};
 }

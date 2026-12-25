@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {zipSync,strToU8} from 'fflate';
 import {paperKit,stackedLayers,layerPath} from './fabrication-lab.js';
+import {svgToDXF} from './flat-cuts.js';
 import {drawShadow,shadowFrameSize} from './shadow-lab.js';
 
 const svgType='image/svg+xml';
@@ -176,6 +177,8 @@ export function installSpecialist(api) {
     previewKit();
   });
   $('kitDownload').onclick=guard(()=>saveSVG(makeKit().svg,'-paper-kit'));
+  const kitDXF=document.createElement('button');kitDXF.type='button';kitDXF.id='kitDXF';kitDXF.textContent='Save DXF for a cutter';$('kitDownload').after(kitDXF);
+  kitDXF.onclick=guard(()=>api.download(new Blob([svgToDXF(makeKit().svg)],{type:'image/vnd.dxf'}),api.filename()+'-paper-kit.dxf'));
   $('kitAssemble').onclick=guard(()=>{
     const kit=makeKit(),y=project().surfaceHeight||0;
     let next;
@@ -213,7 +216,7 @@ export function installSpecialist(api) {
       const page='<svg xmlns="http://www.w3.org/2000/svg" width="'+(w+20)+'mm" height="'+(h+25)+'mm" viewBox="0 0 '+(w+20)+' '+(h+25)+'">'+
         '<g id="cut" transform="translate(10 10)" fill="none" stroke="#252d32" stroke-width=".15"><path d="'+path+'"/></g>'+
         '<g id="labels" fill="#25383e" font-size="3.5"><text x="10" y="'+(h+17)+'">Layer '+number+' / '+stack.layers.length+' · '+stack.step+' mm</text></g></svg>';
-      files['layer-'+number+'.svg']=strToU8(page);
+      files['layer-'+number+'.svg']=strToU8(page);files['dxf/layer-'+number+'.dxf']=strToU8(svgToDXF(page));
     }
     files['assembly.txt']=strToU8('Stack in ascending layer order from bottom to top. Use '+stack.step+' mm material. Registration holes: '+stack.holes.length+'. Cut only the cut group. Outlines are taken at slice midpoints. The top layer may round the overall height up.');
     saveZIP(files,'-stacked-relief');

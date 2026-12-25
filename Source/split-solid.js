@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Cuts a finished solid into pieces that fit a printer, with matching pin holes across every cut.
-const inside=(polys,x,y)=>{let odd=false;for(const p of polys)for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a[1]>y!==b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])odd=!odd;}return odd;};
+export const inside=(polys,x,y)=>{let odd=false;for(const p of polys)for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a[1]>y!==b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])odd=!odd;}return odd;};
 // Turns the cut axis into the third axis, and back.
-const turn=[[0,0,1,0, 1,0,0,0, 0,1,0,0, 0,0,0,1],[0,1,0,0, 0,0,1,0, 1,0,0,0, 0,0,0,1],null],back=[[0,1,0,0, 0,0,1,0, 1,0,0,0, 0,0,0,1],[0,0,1,0, 1,0,0,0, 0,1,0,0, 0,0,0,1],null];
+export const turn=[[0,0,1,0, 1,0,0,0, 0,1,0,0, 0,0,0,1],[0,1,0,0, 0,0,1,0, 1,0,0,0, 0,0,0,1],null],back=[[0,1,0,0, 0,0,1,0, 1,0,0,0, 0,0,0,1],[0,0,1,0, 1,0,0,0, 0,1,0,0, 0,0,0,1],null];
 export function splitSolid(mod,source,{bed,pins=true,gap=.2}){
  const {Manifold,CrossSection}=mod,made=[],keep=v=>(made.push(v),v);
  try{

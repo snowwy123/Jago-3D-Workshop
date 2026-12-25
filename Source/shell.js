@@ -72,6 +72,13 @@ camera.id = 'cameraDesk';
   mapping.append(...map.slice(1));
   map[0].remove();
   camera.append(output, named, mapping);
+  // The sea is a thing you add, so it has a place on the rail. Its settings stay under Light.
+  const add = document.createElement('button');
+  add.type = 'button'; add.id = 'openWater'; add.title = 'A sea around the set, with sky, sun and moon';
+  add.onclick = () => { if (!$('waterStageEnabled').checked) $('waterStageEnabled').click(); sceneTab.click(); water.open = true; requestAnimationFrame(() => water.scrollIntoView({ block: 'start', behavior: 'smooth' })); };
+  $('rail').querySelector('[popovertarget=sheetMenu]').after(railItem(add, 'Water', '<path d="M2 8c3-3 5-3 7 0s4 3 6.500 0 4.500-3 6.500 0M2 15c3-3 5-3 7 0s4 3 6.500 0 4.500-3 6.500 0"/>'));
+  water.querySelector('summary').textContent = 'Water, sky and weather';
+  $('waterStageEnabled').parentElement.lastChild.data = ' Show the water';
   light.append(...[...scene.childNodes].filter((n) => ![staging, water].includes(n)), water);
   water.open = false;
   named.open = true;

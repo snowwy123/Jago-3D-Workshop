@@ -79,6 +79,7 @@ const {unzipSync,strFromU8}=require('fflate');
     await page.locator('#outputWidth').fill('320');
     await page.locator('#outputHeight').fill('240');
     await page.locator('#transparent').check();
+    await page.evaluate(()=>{document.getElementById('pulseSheet').closest('details').open=true;});
     const sprites=unzipSync(await download('pulseSheet'));
     const metadata=JSON.parse(strFromU8(sprites['sprite-sheet.json']));
     assert.deepEqual([metadata.columns,metadata.rows,metadata.frames,metadata.fps],[6,4,24,12]);

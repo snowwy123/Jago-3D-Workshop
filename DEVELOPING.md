@@ -36,6 +36,14 @@ Browser checks need Playwright and Edge: set `PLAYWRIGHT_PATH`, then run `node T
 
 `land-maker.js` shapes the ground, `land-carve.js` rains on it (a copy of the one in Pulse and World), and `reliefMesh` closes it into a solid that goes in through the STL importer. Check: Tests/land.cjs.
 
+## Files for other programs (0.27)
+
+- `clip-export.js`: exact MP4 with the Mediabunny copy in `Dependencies`, and USDZ. `realSize` gives plain meshes in metres.
+- `bake-surfaces.js`: finishes and patterns only exist in shaders, so GLB, USDZ and OBJ get them unwrapped and painted into one 2048 picture. A new finish with its own colour code must be added to `DRAWN`. Dents of hammered metal are light only and are not carried over.
+- `flat-cuts.js`: slices for cutters, and `svgToDXF`, which reads any group whose id starts with cut or score.
+- `pegs.js`: runs in the print worker. The two halves are ordinary `solid` objects that share `sources`; `role` tells them apart.
+- GLB is in metres since 0.27. Check everything with `Tests/outside-exports.cjs`.
+
 ## In a Workscape tab (0.26)
 
 **Source/WorkspaceClient.cs** places the window in a tab and carries out Workscape's commands; it matches Pulse's copy apart from `surface`, which brings a Material surface into an empty set. **Source/session.js** is the page's side: read the set, put one back, say whether it has changed, rest behind another tab. A recording keeps going when its tab is hidden, and the workspace cannot be saved until it stops. Workscape opens copies older than 0.26 in their own window.
