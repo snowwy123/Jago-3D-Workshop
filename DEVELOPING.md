@@ -47,3 +47,7 @@ Browser checks need Playwright and Edge: set `PLAYWRIGHT_PATH`, then run `node T
 ## In a Workscape tab (0.26)
 
 **Source/WorkspaceClient.cs** places the window in a tab and carries out Workscape's commands; it matches Pulse's copy apart from `surface`, which brings a Material surface into an empty set. **Source/session.js** is the page's side: read the set, put one back, say whether it has changed, rest behind another tab. A recording keeps going when its tab is hidden, and the workspace cannot be saved until it stops. Workscape opens copies older than 0.26 in their own window.
+
+## Foam (0.28)
+
+`shared-environment.cjs` is a copy of Pulse's `Source/Web/shared-environment.js`; both record their hash in `shared-environment-sha256.json`. `ocean.foamLook` picks the foam: `water` is the current one, and sets without the field keep the speckled foam they were made with. Foam around objects comes from `water-stage.js`.

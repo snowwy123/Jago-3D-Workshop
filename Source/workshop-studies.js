@@ -274,8 +274,8 @@ export function study(key,{fresh,object,letteringRatio}){
     const night=key==='moonlit-coast';
     stage(p,night?'Moonlit coast · night ocean':'Breakwater · ocean stage','#17333e','#23444d',view);
     p.duration=12;p.animationMode='objects';p.floor=false;
-    p.waterStage={enabled:true,style:'natural',level:-12,units:38,extent:9000,amplitude:.42,scale:1.65,
-      skyMode:night?'night':'day',moonElevation:5,moonAzimuth:-19,foam:night?.10:.24,choppy:.38,sunElevation:12,sunAzimuth:-26,water:'#123c4f',horizon:'#dca57a',sky:'#263d64',light:'#ffd59e'};
+    p.waterStage={enabled:true,style:'natural',level:1,units:38,extent:9000,amplitude:.42,scale:1.65,
+      foamLook:'sea',skyMode:night?'night':'day',moonElevation:5,moonAzimuth:-19,foam:night?.10:.24,choppy:.38,sunElevation:12,sunAzimuth:-26,water:'#123c4f',horizon:'#dca57a',sky:'#263d64',light:'#ffd59e'};
     p.objects=[
       object('box',{name:'Lower breakwater',width:132,height:17,depth:74,y:-4,colour:'#8a9797',finish:'concrete'}),
       object('box',{name:'Raised concrete deck',width:94,height:7,depth:51,y:13,colour:'#c9c2ab',finish:'concrete'}),
