@@ -77,6 +77,29 @@ export function reshape(source, o) {
   return g;
 }
 
+// How far a point is from the nearest of many lines, and which way. The lines ([x, y, dx, dy, length squared]) are
+// sorted into squares and only the squares around the point are searched, widening until nothing nearer can exist.
+// Answers match looking at every line, down to which one wins a tie.
+export function nearestLine(lines) {
+  const count = lines.length / 5; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < lines.length; i += 5) { x0 = Math.min(x0, lines[i], lines[i] + lines[i + 2]); x1 = Math.max(x1, lines[i], lines[i] + lines[i + 2]); y0 = Math.min(y0, lines[i + 1], lines[i + 1] + lines[i + 3]); y1 = Math.max(y1, lines[i + 1], lines[i + 1] + lines[i + 3]); }
+  if (!count) return () => ({ d: Infinity, x: 0, y: 0 });
+  const size = Math.max(Math.sqrt(Math.max(x1 - x0, 1e-6) * Math.max(y1 - y0, 1e-6) / Math.max(16, Math.min(4096, count * 2))), Math.max(x1 - x0, y1 - y0) / 256, 1e-6);
+  const cols = Math.floor((x1 - x0) / size) + 1, rows = Math.floor((y1 - y0) / size) + 1, squares = Array.from({ length: cols * rows }, () => []), seen = new Int32Array(count), col = (x) => Math.floor((x - x0) / size), row = (y) => Math.floor((y - y0) / size), hold = (v, top) => Math.max(0, Math.min(top - 1, v)); let turn = 0;
+  for (let i = 0; i < lines.length; i += 5) { const ax = lines[i], ay = lines[i + 1], bx = ax + lines[i + 2], by = ay + lines[i + 3]; for (let r = hold(row(Math.min(ay, by)), rows); r <= hold(row(Math.max(ay, by)), rows); r++) for (let c = hold(col(Math.min(ax, bx)), cols); c <= hold(col(Math.max(ax, bx)), cols); c++) squares[r * cols + c].push(i); }
+  return (x, y) => {
+    let best = Infinity, from = -1, bx = 0, by = 0; const cx = col(x), cy = row(y), far = Math.max(Math.abs(cx), Math.abs(cx - cols + 1), Math.abs(cy), Math.abs(cy - rows + 1)); turn++;
+    const look = (c, r) => { if (c < 0 || r < 0 || c >= cols || r >= rows) return; for (const i of squares[r * cols + c]) { if (seen[i / 5] === turn) continue; seen[i / 5] = turn; const s = Math.max(0, Math.min(1, ((x - lines[i]) * lines[i + 2] + (y - lines[i + 1]) * lines[i + 3]) / lines[i + 4])), dx = x - lines[i] - lines[i + 2] * s, dy = y - lines[i + 1] - lines[i + 3] * s, d = dx * dx + dy * dy; if (d < best || d === best && i < from) { best = d; from = i; bx = dx; by = dy; } } };
+    for (let ring = 0; ring <= far; ring++) {
+      const reach = (ring - 1) * size; if (ring && best < reach * reach * (1 - 1e-6)) break;
+      if (!ring) { look(cx, cy); continue; }
+      for (let c = cx - ring; c <= cx + ring; c++) { look(c, cy - ring); look(c, cy + ring); }
+      for (let r = cy - ring + 1; r < cy + ring; r++) { look(cx - ring, r); look(cx + ring, r); }
+    }
+    const d = Math.sqrt(best); return { d, x: d > 1e-6 ? bx / d : 0, y: d > 1e-6 ? by / d : 0 };
+  };
+}
+
 // Puffs a flat outline up like a foil balloon. The height is the shape a stretched skin takes under
 // even pressure, found on a small grid, so it is fullest where the outline is widest.
 export function balloon(shapes, o) {
@@ -95,7 +118,7 @@ export function balloon(shapes, o) {
   // Close to the outline the height is read further in and brought down evenly, and the triangles
   // there are finer and crowd towards the edge, so the seam runs clean.
   const lines = []; for (const ring of rings) for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], x = b.x - a.x, y = b.y - a.y, l = x * x + y * y; if (l > 1e-12) lines.push(a.x, a.y, x, y, l); }
-  const band = cell * 3.2, rimAt = (x, y) => { let best = Infinity, bx = 0, by = 0; for (let i = 0; i < lines.length; i += 5) { const s = Math.max(0, Math.min(1, ((x - lines[i]) * lines[i + 2] + (y - lines[i + 1]) * lines[i + 3]) / lines[i + 4])), dx = x - lines[i] - lines[i + 2] * s, dy = y - lines[i + 1] - lines[i + 3] * s, d = dx * dx + dy * dy; if (d < best) { best = d; bx = dx; by = dy; } } const d = Math.sqrt(best); return { d, x: d > 1e-6 ? bx / d : 0, y: d > 1e-6 ? by / d : 0 }; };
+  const band = cell * 3.2, rimAt = nearestLine(lines);
   const pull = new Float32Array(cols * rows).fill(4), off = new Map(), away = (k) => { let d = off.get(k); if (d === undefined) off.set(k, d = Math.max(cell * 0.02, rimAt(box.min.x + ((k % cols) - 1) * cell, box.min.y + (Math.floor(k / cols) - 1) * cell).d)); return d; };
   for (let k = cols; k < inside.length - cols; k++) if (inside[k]) for (const m of [k - 1, k + 1, k - cols, k + cols]) if (!inside[m]) pull[k] += Math.min(6, away(m) / away(k));
   for (let pass = 0; pass < 260; pass++) for (let odd = 0; odd < 2; odd++) for (let j = 1; j < rows - 1; j++) for (let i = 1 + ((j + odd) & 1); i < cols - 1; i += 2) { const k = j * cols + i; if (inside[k]) u[k] += 1.93 * ((u[k - 1] + u[k + 1] + u[k - cols] + u[k + cols] + 1) / pull[k] - u[k]); }
