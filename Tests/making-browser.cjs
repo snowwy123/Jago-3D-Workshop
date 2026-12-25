@@ -5,7 +5,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH), assert = require('nod
   const b = await chromium.launch({ channel: 'msedge', headless: true });
   try {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
-    p.on('pageerror', (e) => errors.push(e.message)); p.on('dialog', (d) => d.accept());
+    p.on('pageerror', (e) => errors.push(e.message)); require('./answer.cjs')(p);p.on('dialog', (d) => d.accept());
     await require('./reach.cjs')(p);
     await p.goto(url.pathToFileURL(path.resolve(__dirname, '../index.html')).href);
     const last = () => p.evaluate(() => JagoWorkshop.project.objects.at(-1)), set = async (id, value) => { await p.locator('#' + id).fill(String(value)); await p.locator('#' + id).dispatchEvent('change'); };

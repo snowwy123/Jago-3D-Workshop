@@ -11,7 +11,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright'),
     const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }),
       errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
-    p.on('dialog', (d) => d.accept());
+    require('./answer.cjs')(p);p.on('dialog', (d) => d.accept());
     await p.goto('file:///' + path.resolve(__dirname, '../Jago-3D-Workshop.html').replaceAll('\\', '/'));
     await p.waitForFunction(() => window.workshopShell?.ready);
     const project = (f) => p.evaluate(f);

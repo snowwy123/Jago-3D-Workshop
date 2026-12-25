@@ -11,7 +11,7 @@ const {unzipSync,strFromU8} = require('fflate');
     const page=await browser.newPage({viewport:{width:1450,height:1000},acceptDownloads:true});
     const errors=[], network=[];
     page.on('pageerror',error=>errors.push(error.message));
-    page.on('dialog',dialog=>dialog.accept());
+    require('./answer.cjs')(page);page.on('dialog',dialog=>dialog.accept());
     page.on('request',request=>{if(/^https?:/.test(request.url())) network.push(request.url());});
     const click=id=>page.locator('#'+id).click();
     const fill=(id,value)=>page.locator('#'+id).fill(value);

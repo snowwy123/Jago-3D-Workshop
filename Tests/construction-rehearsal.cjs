@@ -10,7 +10,7 @@ const {pathToFileURL}=require('node:url');
     p.setDefaultTimeout(8000);
     const errors=[];
     p.on('pageerror',error=>errors.push(error.message));
-    p.on('dialog',dialog=>dialog.accept());
+    require('./answer.cjs')(p);p.on('dialog',dialog=>dialog.accept());
     await require('./reach.cjs')(p);await p.goto(pathToFileURL(path.resolve(__dirname,'../Jago-3D-Workshop.html')).href);
     await p.waitForFunction(()=>window.JagoWorkshop?.ready);
     

@@ -11,7 +11,7 @@ const {unzipSync,strFromU8}=require('fflate');
     const page=await browser.newPage({viewport:{width:1450,height:1000},acceptDownloads:true});
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
-    page.on('dialog',dialog=>dialog.accept());
+    require('./answer.cjs')(page);page.on('dialog',dialog=>dialog.accept());
     page.setDefaultTimeout(12000);
     const click=id=>page.locator('#'+id).click();
     const select=(id,value)=>page.locator('#'+id).selectOption(value);
